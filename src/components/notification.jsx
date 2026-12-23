@@ -10,8 +10,14 @@ const Notification = () => {
   return (
     <Message positive style={style}>
       <Message.Header>
-        Coding period for GSoC 2026 has started. You can check the program
-        timeline{" "}
+        GSoC 2027 has been{" "}
+        <a
+          href="https://opensource.googleblog.com/2026/12/collaborate-code-create-gsoc-2027-is-here.html"
+          target="_blank"
+        >
+          <u>announced</u>
+        </a>
+        . Check the program timeline{" "}
         <a
           href="https://developers.google.com/open-source/gsoc/timeline"
           target="_blank"
