@@ -2,7 +2,7 @@
 
 api:
 	yarn install && \
-	npx redoc-cli bundle api/openapi.yml -t api/template.hbs && \
+	npx redocly build-docs api/openapi.yml -t api/template.hbs -o redoc-static.html && \
 	rm -rf api-dist && \
 	mkdir api-dist && \
 	cp redoc-static.html api-dist/index.html && \
@@ -11,5 +11,5 @@ api:
 	node scripts/generate-data.js && \
 	mv organizations.json api-dist && \
 	npx prettier --write api-dist/organizations.json && \
-	cp static/images/logo.png api-dist/logo.png && \
-	cp static/images/favicon.ico api-dist/favicon.ico
+	cp public/images/logo.png api-dist/logo.png && \
+	cp public/images/favicon.ico api-dist/favicon.ico

@@ -47,9 +47,13 @@ jobs:
           cache: "yarn"
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+      - name: Lint (ESLint)
+        run: yarn lint:eslint
+      - name: Typecheck (TypeScript)
+        run: yarn typecheck
       - name: Validate dataset & filters
         run: yarn validate-data
       - name: Run unit tests
         run: yarn test
-      - name: Build site
+      - name: Build static site
         run: yarn build

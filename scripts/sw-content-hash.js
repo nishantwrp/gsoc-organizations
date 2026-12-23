@@ -38,6 +38,28 @@ const collectJsonFiles = (dir, rootDir) => {
  * @param {string} publicDir
  * @returns {string}
  */
+const collectFilesByExt = (dir, extensions) => {
+  if (!fs.existsSync(dir)) return []
+
+  const results = []
+  const entries = fs.readdirSync(dir, { withFileTypes: true })
+  entries.sort((a, b) => a.name.localeCompare(b.name))
+
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      results.push(...collectFilesByExt(fullPath, extensions))
+    } else if (
+      entry.isFile() &&
+      extensions.some(ext => entry.name.endsWith(ext))
+    ) {
+      results.push(fullPath)
+    }
+  }
+
+  return results
+}
+
 const computeSiteContentHash = publicDir => {
   const hash = crypto.createHash("sha256")
   const filesToHash = []
@@ -47,8 +69,16 @@ const computeSiteContentHash = publicDir => {
     filesToHash.push(indexHtmlPath)
   }
 
+  const sitemapPath = path.join(publicDir, "sitemap.xml")
+  if (fs.existsSync(sitemapPath)) {
+    filesToHash.push(sitemapPath)
+  }
+
   const pageDataDir = path.join(publicDir, "page-data")
   filesToHash.push(...collectJsonFiles(pageDataDir, publicDir))
+
+  const nextStaticDir = path.join(publicDir, "_next", "static")
+  filesToHash.push(...collectFilesByExt(nextStaticDir, [".js", ".css"]))
 
   for (const filePath of filesToHash) {
     const relPath = path.relative(publicDir, filePath).split(path.sep).join("/")

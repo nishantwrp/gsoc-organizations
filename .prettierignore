@@ -1,4 +1,8 @@
-.cache
+.next
+out
+api-dist
 package.json
 package-lock.json
-public
+yarn.lock
+next-env.d.ts
+public/sw.js
