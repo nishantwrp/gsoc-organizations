@@ -21,7 +21,7 @@ import {
 import type { FilterCatalog } from "@/types/organization"
 import { useOptionalExploreState } from "@/context/explore-state"
 import { useTheme } from "@/context/theme"
-import { getProgramConfig } from "@/lib/program-config"
+import { getLatestPublishedYear } from "@/lib/program-config"
 import { getYearPath } from "@/lib/slug"
 import { FilterSection } from "./filters/filter"
 import Logo from "./logo"
@@ -45,7 +45,7 @@ function SidebarComponent({
   const exploreState = useOptionalExploreState()
   const activeFilterCount = exploreState?.activeFilterCount ?? 0
   const latestYear =
-    filterCatalog?.years?.[0]?.name ?? String(getProgramConfig().currentYear)
+    filterCatalog?.years?.[0]?.name ?? String(getLatestPublishedYear())
 
   const exploreLinks = [
     {
