@@ -19,6 +19,15 @@ export default function HTML(props) {
             }, 1500);
           }
         }
+        document.addEventListener('load', function(e) {
+          var el = e.target;
+          if (el && el.classList && el.classList.contains('org-logo-img')) {
+            el.setAttribute('data-loaded', 'true');
+            if (el.parentElement) {
+              el.parentElement.setAttribute('data-loaded', 'true');
+            }
+          }
+        }, true);
       } catch (e) {}
     })();
   `

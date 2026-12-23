@@ -23,6 +23,10 @@
   pointer-events: none;
 }
 
+.org-logo-stage[data-loaded="true"]::before {
+  display: none;
+}
+
 @keyframes org-logo-shimmer {
   0% {
     background-position: 200% 0;
@@ -50,7 +54,8 @@
   transition: opacity 220ms ease-out;
 }
 
-.org-logo-img--loaded {
+.org-logo-img--loaded,
+.org-logo-img[data-loaded="true"] {
   opacity: 1;
 }
 

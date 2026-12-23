@@ -50,6 +50,7 @@ const OrgLogo = ({
     >
       {status !== "error" && src ? (
         <img
+          key={src}
           ref={imgRef}
           src={src}
           alt={`${name} logo`}
