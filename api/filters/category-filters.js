@@ -3,13 +3,15 @@ const filters = {
 }
 
 const filter = category => {
-  if (category in filters) {
-    return filters[category]
+  const trimmed = (category || "").trim()
+  if (Object.hasOwn(filters, trimmed)) {
+    return filters[trimmed]
   }
 
-  return category.trim()
+  return trimmed
 }
 
 module.exports = {
-  filter: filter,
+  filter,
+  filters,
 }

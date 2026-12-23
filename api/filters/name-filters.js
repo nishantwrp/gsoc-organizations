@@ -36,13 +36,18 @@ const filters = {
 }
 
 const filter = name => {
-  if (name in filters) {
+  const trimmed = name.trim()
+  if (Object.hasOwn(filters, name)) {
     return filters[name]
   }
+  if (Object.hasOwn(filters, trimmed)) {
+    return filters[trimmed]
+  }
 
-  return name.trim()
+  return trimmed
 }
 
 module.exports = {
-  filter: filter,
+  filter,
+  filters,
 }

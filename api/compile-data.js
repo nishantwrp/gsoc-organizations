@@ -1,4 +1,5 @@
 const fs = require("fs")
+const path = require("path")
 const {
   technologyFilters,
   topicFilters,
@@ -6,103 +7,104 @@ const {
   nameFilters,
 } = require("./filters")
 
-const YEARS = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+const resolveRepoPath = (...segments) => {
+  const fromDir = path.resolve(__dirname, "..", ...segments)
+  if (fs.existsSync(fromDir)) {
+    return fromDir
+  }
+  return path.resolve(process.cwd(), ...segments)
+}
 
-const getDataPath = year => {
-  return `api/data/${year}.json`
+const DEFAULT_DATA_DIR = resolveRepoPath("api", "data")
+const PROGRAM_CONFIG_PATH = resolveRepoPath("config", "program.json")
+
+const PROGRAM_STAGES = Object.freeze([
+  "programAnnounced",
+  "orgsAnnounced",
+  "projectsAnnounced",
+  "programFinished",
+])
+
+const isValidProgramStage = stage => PROGRAM_STAGES.includes(stage)
+
+const getUnannouncedProjectsYear = config => {
+  return config.programStage === "orgsAnnounced" ? config.currentYear : null
+}
+
+const getFirstTimeShortcutYear = (config, availableYears) => {
+  if (availableYears.includes(config.currentYear)) {
+    return config.currentYear
+  }
+  return availableYears.length > 0
+    ? Math.max(...availableYears)
+    : config.currentYear
+}
+
+const getProgramConfig = () => {
+  return JSON.parse(fs.readFileSync(PROGRAM_CONFIG_PATH, "utf8"))
+}
+
+const discoverYears = (dataDir = DEFAULT_DATA_DIR) => {
+  return fs
+    .readdirSync(dataDir)
+    .filter(file => /^\d{4}\.json$/.test(file))
+    .map(file => Number.parseInt(file.slice(0, 4), 10))
+    .sort((a, b) => a - b)
 }
 
 class DisjointSet {
-  _parents = {}
-
-  _getHashFromObject(obj) {
-    return JSON.stringify(obj)
-  }
-
-  _getObjectFromHash(hash) {
-    return JSON.parse(hash)
-  }
-
-  _findSet(hash) {
-    if (this._parents[hash] === hash) {
-      return hash
-    }
-
-    this._parents[hash] = this._findSet(this._parents[hash])
-    return this._parents[hash]
-  }
-
-  add(obj) {
-    const hash = this._getHashFromObject(obj)
-    if (!(hash in this._parents)) {
-      this._parents[hash] = hash
+  constructor(size) {
+    this._parents = new Int32Array(size)
+    this._ranks = new Int32Array(size)
+    for (let i = 0; i < size; i++) {
+      this._parents[i] = i
     }
   }
 
-  union(obj1, obj2) {
-    let hash1 = this._getHashFromObject(obj1)
-    let hash2 = this._getHashFromObject(obj2)
-
-    hash1 = this._findSet(hash1)
-    hash2 = this._findSet(hash2)
-
-    if (hash1 !== hash2) {
-      this._parents[hash1] = hash2
+  find(index) {
+    let root = index
+    while (this._parents[root] !== root) {
+      root = this._parents[root]
     }
+    let current = index
+    while (this._parents[current] !== root) {
+      const next = this._parents[current]
+      this._parents[current] = root
+      current = next
+    }
+    return root
   }
 
-  getAllElements() {
-    const allHashes = Object.keys(this._parents)
-    return allHashes.map(hash => this._getObjectFromHash(hash))
-  }
-
-  extract() {
-    const allParentHashes = []
-
-    Object.keys(this._parents).forEach(hash => {
-      hash = this._findSet(hash)
-      if (!allParentHashes.includes(hash)) {
-        allParentHashes.push(hash)
-      }
-    })
-
-    const allSets = []
-    for (const parentHash of allParentHashes) {
-      const elementsInThisSet = []
-
-      Object.keys(this._parents).forEach(hash => {
-        if (this._findSet(hash) === parentHash) {
-          elementsInThisSet.push(this._getObjectFromHash(hash))
-        }
-      })
-
-      allSets.push(elementsInThisSet)
+  union(a, b) {
+    const rootA = this.find(a)
+    const rootB = this.find(b)
+    if (rootA === rootB) {
+      return
     }
-    return allSets
+    if (this._ranks[rootA] < this._ranks[rootB]) {
+      this._parents[rootA] = rootB
+    } else if (this._ranks[rootA] > this._ranks[rootB]) {
+      this._parents[rootB] = rootA
+    } else {
+      this._parents[rootB] = rootA
+      this._ranks[rootA]++
+    }
   }
 }
 
-const isMergePossible = (org1, org2) => {
-  const normalizeUrlHost = host => {
-    return host.startsWith("www.") ? host.slice(4) : host
+const normalizeUrlKey = rawUrl => {
+  if (!rawUrl || typeof rawUrl !== "string") {
+    return null
   }
-
-  // Case insensitive comparison
-  if (org1.name.toUpperCase() === org2.name.toUpperCase()) {
-    return true
+  try {
+    const parsed = new URL(rawUrl)
+    const host = parsed.host.startsWith("www.")
+      ? parsed.host.slice(4)
+      : parsed.host
+    return `${host}${parsed.pathname}`
+  } catch {
+    return null
   }
-
-  const url1 = new URL(org1.url)
-  const url2 = new URL(org2.url)
-
-  if (
-    normalizeUrlHost(url1.host) === normalizeUrlHost(url2.host) &&
-    url1.pathname === url2.pathname
-  ) {
-    return true
-  }
-
-  return false
 }
 
 const updateYears = (
@@ -113,31 +115,25 @@ const updateYears = (
   projects
 ) => {
   combinedJson.years[year] = {
-    projects_url: projects_url,
-    num_projects: num_projects,
-    projects: projects,
+    projects_url,
+    num_projects,
+    projects,
   }
 }
 
-const updateTopics = (combinedJson, topics) => {
-  for (const topic of topics) {
-    if (!combinedJson.topics.includes(topic)) {
-      combinedJson.topics.push(topic)
-    }
-  }
-}
-
-const updateTechnologies = (combinedJson, technologies) => {
-  for (const technology of technologies) {
-    if (!combinedJson.technologies.includes(technology)) {
-      combinedJson.technologies.push(technology)
+const updateUniqueList = (target, items) => {
+  const existing = new Set(target)
+  for (const item of items) {
+    if (!existing.has(item)) {
+      existing.add(item)
+      target.push(item)
     }
   }
 }
 
 // Recursively apply merge filters until no more merges are possible.
 const getFinalFilterList = (rawFilterList, mergeFilterFn) => {
-  const applyMergeFilters = (rawFilters, mergeFilterFn) => {
+  const applyMergeFilters = rawFilters => {
     const dedupedFilters = new Set()
     for (const filter of rawFilters) {
       const mergedFilters = mergeFilterFn(filter)
@@ -148,12 +144,16 @@ const getFinalFilterList = (rawFilterList, mergeFilterFn) => {
     return Array.from(dedupedFilters)
   }
 
-  let finalFilterList = rawFilterList.sort()
-  let nextFilterList = applyMergeFilters(rawFilterList, mergeFilterFn).sort()
+  let finalFilterList = [...rawFilterList].sort()
+  let nextFilterList = applyMergeFilters(rawFilterList).sort()
   let iterations = 0
-  while (finalFilterList.join(",") != nextFilterList.join(",")) {
+
+  while (
+    finalFilterList.length !== nextFilterList.length ||
+    finalFilterList.some((value, idx) => value !== nextFilterList[idx])
+  ) {
     finalFilterList = nextFilterList
-    nextFilterList = applyMergeFilters(finalFilterList, mergeFilterFn).sort()
+    nextFilterList = applyMergeFilters(finalFilterList).sort()
     iterations++
 
     if (iterations >= 15) {
@@ -171,40 +171,41 @@ const getFinalFilterList = (rawFilterList, mergeFilterFn) => {
   return finalFilterList
 }
 
+const BASIC_PROPERTIES = [
+  "name",
+  "image_url",
+  "image_background_color",
+  "description",
+  "url",
+  "irc_channel",
+  "contact_email",
+  "mailing_list",
+  "twitter_url",
+  "blog_url",
+  "category",
+  "ideas_url",
+  "guide_url",
+]
+
 const updateOrg = (combinedJson, orgJson, isFreshData) => {
   const { projects_url, topics, technologies, num_projects, projects, year } =
     orgJson
 
-  const basic_properties = [
-    "name",
-    "image_url",
-    "image_background_color",
-    "description",
-    "url",
-    "irc_channel",
-    "contact_email",
-    "mailing_list",
-    "twitter_url",
-    "blog_url",
-    "category",
-    "ideas_url",
-    "guide_url",
-  ]
-  for (const prop of basic_properties) {
+  for (const prop of BASIC_PROPERTIES) {
     combinedJson[prop] = orgJson[prop] || combinedJson[prop]
   }
 
   updateYears(combinedJson, year, projects_url, num_projects, projects)
   if (isFreshData) {
-    updateTopics(combinedJson, topics)
-    updateTechnologies(combinedJson, technologies)
+    updateUniqueList(combinedJson.topics, topics)
+    updateUniqueList(combinedJson.technologies, technologies)
   }
 }
 
 const applyFilters = orgJson => {
   orgJson.name = nameFilters.filter(orgJson.name)
   orgJson.category = categoryFilters.filter(orgJson.category)
-  // AI curated filters can sometimes have un-ordered mergings (e.b. [b->c, a->b] instead of [a->b, b->c]).
+  // AI curated filters can sometimes have un-ordered mergings (e.g. [b->c, a->b] instead of [a->b, b->c]).
   // This is why we need to apply the filters recursively.
   orgJson.topics = getFinalFilterList(orgJson.topics, topicFilters.filter)
   orgJson.technologies = getFinalFilterList(
@@ -213,7 +214,7 @@ const applyFilters = orgJson => {
   )
 }
 
-const getCombinedOrgJson = orgList => {
+const getCombinedOrgJson = (orgList, freshnessWindowYears = 3) => {
   const combinedJson = {
     name: "",
     url: "",
@@ -227,59 +228,101 @@ const getCombinedOrgJson = orgList => {
     irc_channel: "",
     contact_email: "",
     mailing_list: "",
+    twitter_url: "",
+    blog_url: "",
     ideas_url: "",
     guide_url: "",
   }
 
-  orgList = orgList.sort((a, b) => {
-    return a.year > b.year ? 1 : -1
-  })
+  const sortedOrgList = [...orgList].sort((a, b) => a.year - b.year)
 
-  let yearIndex = 0
-  for (const orgJson of orgList) {
-    // Discard some data less than 3 years old.
-    const isFreshData = orgList.length - yearIndex <= 3
-    updateOrg(combinedJson, orgJson, isFreshData)
-    yearIndex++
+  for (let yearIndex = 0; yearIndex < sortedOrgList.length; yearIndex++) {
+    // Discard topics/technologies older than the freshness window of participations.
+    const isFreshData = sortedOrgList.length - yearIndex <= freshnessWindowYears
+    updateOrg(combinedJson, sortedOrgList[yearIndex], isFreshData)
   }
 
   return combinedJson
 }
 
-const compileData = () => {
-  const organizationSet = new DisjointSet()
+const compileData = (options = {}) => {
+  const dataDir = options.dataDir || DEFAULT_DATA_DIR
+  const years = options.years || discoverYears(dataDir)
+  const freshnessWindowYears =
+    options.freshnessWindowYears ?? getProgramConfig().freshnessWindowYears ?? 3
 
-  for (const year of YEARS) {
-    const data = JSON.parse(fs.readFileSync(getDataPath(year)))
+  const allOrgRecords = []
+
+  for (const year of years) {
+    const filePath = path.join(dataDir, `${year}.json`)
+    const data = JSON.parse(fs.readFileSync(filePath, "utf8"))
+    const parsedYear = Number.parseInt(data.year, 10)
 
     for (const currentOrg of data.organizations) {
       applyFilters(currentOrg)
-      currentOrg.year = Number.parseInt(data.year)
+      currentOrg.year = parsedYear
+      allOrgRecords.push(currentOrg)
+    }
+  }
 
-      organizationSet.add(currentOrg)
-      for (const otherOrg of organizationSet.getAllElements()) {
-        if (isMergePossible(currentOrg, otherOrg)) {
-          organizationSet.union(currentOrg, otherOrg)
-        }
+  const dsu = new DisjointSet(allOrgRecords.length)
+  const nameToIndex = new Map()
+  const urlToIndex = new Map()
+
+  for (let i = 0; i < allOrgRecords.length; i++) {
+    const org = allOrgRecords[i]
+    const nameKey = org.name.toUpperCase()
+    const existingByName = nameToIndex.get(nameKey)
+    if (existingByName !== undefined) {
+      dsu.union(i, existingByName)
+    } else {
+      nameToIndex.set(nameKey, i)
+    }
+
+    const urlKey = normalizeUrlKey(org.url)
+    if (urlKey !== null) {
+      const existingByUrl = urlToIndex.get(urlKey)
+      if (existingByUrl !== undefined) {
+        dsu.union(i, existingByUrl)
+      } else {
+        urlToIndex.set(urlKey, i)
       }
     }
   }
 
-  const distinctOrganizations = organizationSet.extract()
-  const gsocOrganizations = []
-  distinctOrganizations.forEach(orgList => {
-    gsocOrganizations.push(getCombinedOrgJson(orgList))
-  })
+  const groups = new Map()
+  for (let i = 0; i < allOrgRecords.length; i++) {
+    const root = dsu.find(i)
+    let group = groups.get(root)
+    if (!group) {
+      group = []
+      groups.set(root, group)
+    }
+    group.push(allOrgRecords[i])
+  }
 
-  const sortedOrganizations = gsocOrganizations.sort((a, b) => {
+  const gsocOrganizations = []
+  for (const orgList of groups.values()) {
+    gsocOrganizations.push(getCombinedOrgJson(orgList, freshnessWindowYears))
+  }
+
+  return gsocOrganizations.sort((a, b) => {
     if (a.name === b.name) {
       return 0
     }
-
     return a.name > b.name ? 1 : -1
   })
-
-  return sortedOrganizations
 }
 
-module.exports = { compileData }
+module.exports = {
+  PROGRAM_STAGES,
+  isValidProgramStage,
+  getUnannouncedProjectsYear,
+  getFirstTimeShortcutYear,
+  compileData,
+  discoverYears,
+  getProgramConfig,
+  normalizeUrlKey,
+  DisjointSet,
+  getFinalFilterList,
+}

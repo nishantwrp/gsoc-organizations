@@ -1,0 +1,32 @@
+{
+  "currentYear": 2027,
+  "programStage": "programAnnounced",
+  "freshnessWindowYears": 3,
+  "site": {
+    "title": "GSoC Organizations",
+    "siteUrl": "https://www.gsocorganizations.dev",
+    "description": "View and analyse the info of the organizations participating in Google Summer of Code and filter them by various parameters."
+  },
+  "notification": {
+    "enabled": true,
+    "segments": [
+      { "text": "GSoC 2027 has been " },
+      {
+        "text": "announced",
+        "href": "https://opensource.googleblog.com/2026/12/collaborate-code-create-gsoc-2027-is-here.html"
+      },
+      { "text": ". Check the program timeline " },
+      {
+        "text": "here",
+        "href": "https://developers.google.com/open-source/gsoc/timeline"
+      },
+      { "text": "." }
+    ]
+  },
+  "analytics": {
+    "gtagId": "G-HJ9QY230LB",
+    "adClientId": "ca-pub-9769516184087442",
+    "homeAdSlot": "5525920548",
+    "orgAdSlot": "9135360049"
+  }
+}

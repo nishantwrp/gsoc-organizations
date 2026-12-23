@@ -15,14 +15,27 @@ const Notification = () => {
           <FontAwesomeIcon icon={faBullhorn} />
         </span>
         <p className="notification-text">
-          Coding period for GSoC 2026 has started. Check the official{" "}
+          GSoC 2027 has been{" "}
+          <a
+            href="https://opensource.googleblog.com/2026/12/collaborate-code-create-gsoc-2027-is-here.html"
+            target="_blank"
+            rel="noreferrer"
+            className="notification-link"
+          >
+            <span>announced</span>
+            <FontAwesomeIcon
+              icon={faArrowUpRightFromSquare}
+              className="notification-link-icon"
+            />
+          </a>
+          . Check the program timeline{" "}
           <a
             href="https://developers.google.com/open-source/gsoc/timeline"
             target="_blank"
             rel="noreferrer"
             className="notification-link"
           >
-            <span>program timeline</span>
+            <span>here</span>
             <FontAwesomeIcon
               icon={faArrowUpRightFromSquare}
               className="notification-link-icon"

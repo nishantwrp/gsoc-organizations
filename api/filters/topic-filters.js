@@ -385,13 +385,18 @@ const filters = {
 
 const filter = topic => {
   const lowerTopic = topic.toLowerCase().trim()
-  if (lowerTopic in filters) {
+  if (!lowerTopic) {
+    return []
+  }
+
+  if (Object.hasOwn(filters, lowerTopic)) {
     return filters[lowerTopic]
   }
 
-  return [topic.trim()]
+  return [lowerTopic]
 }
 
 module.exports = {
-  filter: filter,
+  filter,
+  filters,
 }
