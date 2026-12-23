@@ -2,9 +2,11 @@ const fs = require("fs")
 const path = require("path")
 const slugify = require("slugify")
 const {
+  PROGRAM_STAGES,
   compileData,
   discoverYears,
   getProgramConfig,
+  isValidProgramStage,
 } = require("../api/compile-data")
 const { technologyFilters, topicFilters } = require("../api/filters")
 
@@ -26,8 +28,47 @@ assert(
   `Invalid config.currentYear: ${config.currentYear}`
 )
 assert(
-  typeof config.projectsAnnounced === "boolean",
-  "config.projectsAnnounced must be a boolean"
+  isValidProgramStage(config.programStage),
+  `Invalid config.programStage: "${config.programStage}". Expected one of: ${PROGRAM_STAGES.join(", ")}`
+)
+
+const latestDataYear = years[years.length - 1]
+if (config.programStage === "programAnnounced") {
+  assert(
+    config.currentYear >= latestDataYear,
+    `config.currentYear (${config.currentYear}) must be >= latest dataset year (${latestDataYear}) during programAnnounced`
+  )
+} else if (isValidProgramStage(config.programStage)) {
+  assert(
+    years.includes(config.currentYear),
+    `api/data/${config.currentYear}.json must exist when programStage is "${config.programStage}"`
+  )
+}
+
+if (
+  (config.programStage === "projectsAnnounced" ||
+    config.programStage === "programFinished") &&
+  years.includes(config.currentYear)
+) {
+  const currentYearData = JSON.parse(
+    fs.readFileSync(path.join(dataDir, `${config.currentYear}.json`), "utf8")
+  )
+  const hasProjects = (currentYearData.organizations || []).some(
+    org => Array.isArray(org.projects) && org.projects.length > 0
+  )
+  assert(
+    hasProjects,
+    `api/data/${config.currentYear}.json must contain projects when programStage is "${config.programStage}"`
+  )
+}
+
+assert(
+  typeof config.notification?.enabled === "boolean",
+  "config.notification.enabled must be a boolean"
+)
+assert(
+  Array.isArray(config.notification?.segments),
+  "config.notification.segments must be an array"
 )
 
 // Validate filter maps have lowercase keys and values.

@@ -4,10 +4,14 @@ import path from "path"
 import { describe, expect, it } from "vitest"
 
 const {
+  PROGRAM_STAGES,
   compileData,
   discoverYears,
   getFinalFilterList,
+  getFirstTimeShortcutYear,
   getProgramConfig,
+  getUnannouncedProjectsYear,
+  isValidProgramStage,
   normalizeUrlKey,
 } = require("../api/compile-data")
 const {
@@ -17,14 +21,62 @@ const {
   nameFilters,
 } = require("../api/filters")
 
-describe("config/program.json", () => {
-  it("loads valid centralized program configuration", () => {
+describe("config/program.json & programStage", () => {
+  it("loads valid centralized program configuration with programStage", () => {
     const config = getProgramConfig()
     expect(typeof config.currentYear).toBe("number")
     expect(config.currentYear).toBeGreaterThanOrEqual(2026)
-    expect(typeof config.projectsAnnounced).toBe("boolean")
+    expect(isValidProgramStage(config.programStage)).toBe(true)
+    expect(PROGRAM_STAGES).toEqual([
+      "programAnnounced",
+      "orgsAnnounced",
+      "projectsAnnounced",
+      "programFinished",
+    ])
     expect(typeof config.freshnessWindowYears).toBe("number")
     expect(config.site?.title).toBe("GSoC Organizations")
+  })
+
+  it("derives unannounced projects year and first-time shortcut year per stage", () => {
+    expect(
+      getUnannouncedProjectsYear({
+        currentYear: 2027,
+        programStage: "programAnnounced",
+      })
+    ).toBeNull()
+    expect(
+      getUnannouncedProjectsYear({
+        currentYear: 2027,
+        programStage: "orgsAnnounced",
+      })
+    ).toBe(2027)
+    expect(
+      getUnannouncedProjectsYear({
+        currentYear: 2027,
+        programStage: "projectsAnnounced",
+      })
+    ).toBeNull()
+    expect(
+      getUnannouncedProjectsYear({
+        currentYear: 2027,
+        programStage: "programFinished",
+      })
+    ).toBeNull()
+
+    // Before 2027.json exists, shortcut falls back to latest available dataset year (2026).
+    expect(
+      getFirstTimeShortcutYear(
+        { currentYear: 2027, programStage: "programAnnounced" },
+        [2024, 2025, 2026]
+      )
+    ).toBe(2026)
+    // Once 2027.json exists, shortcut targets 2027.
+    expect(
+      getFirstTimeShortcutYear(
+        { currentYear: 2027, programStage: "orgsAnnounced" },
+        [2024, 2025, 2026, 2027]
+      )
+    ).toBe(2027)
   })
 })
 
