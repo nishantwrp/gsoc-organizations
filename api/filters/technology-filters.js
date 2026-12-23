@@ -256,13 +256,18 @@ const filters = {
 
 const filter = tech => {
   const lowerTech = tech.toLowerCase().trim()
-  if (lowerTech in filters) {
+  if (!lowerTech) {
+    return []
+  }
+
+  if (Object.hasOwn(filters, lowerTech)) {
     return filters[lowerTech]
   }
 
-  return [tech.trim()]
+  return [lowerTech]
 }
 
 module.exports = {
-  filter: filter,
+  filter,
+  filters,
 }
