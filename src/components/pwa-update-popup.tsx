@@ -48,13 +48,9 @@ function PwaUpdatePopupComponent() {
       process.env.NODE_ENV === "production"
     ) {
       navigator.serviceWorker
-        .register("/sw.js")
+        .register("/sw.js", { updateViaCache: "none" })
         .then(registration => {
-          if (registration.waiting && navigator.serviceWorker.controller) {
-            notifyServiceWorkerUpdateReady(registration)
-          }
-          registration.addEventListener("updatefound", () => {
-            const installing = registration.installing
+          const watchInstalling = (installing: ServiceWorker | null) => {
             if (!installing) return
             installing.addEventListener("statechange", () => {
               if (
@@ -64,6 +60,16 @@ function PwaUpdatePopupComponent() {
                 notifyServiceWorkerUpdateReady(registration)
               }
             })
+          }
+
+          if (registration.waiting && navigator.serviceWorker.controller) {
+            notifyServiceWorkerUpdateReady(registration)
+          }
+          if (registration.installing) {
+            watchInstalling(registration.installing)
+          }
+          registration.addEventListener("updatefound", () => {
+            watchInstalling(registration.installing)
           })
         })
         .catch(() => {

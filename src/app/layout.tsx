@@ -85,6 +85,11 @@ export const metadata: Metadata = {
 
 const PRE_PAINT_INIT_SCRIPT = `(function() {
   try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange', function() {
+        window.__gsocSwControllerChanged = true;
+      }, { once: true });
+    }
     var stored = localStorage.getItem('gsoc-orgs-theme');
     var theme = (stored === 'dark' || stored === 'light')
       ? stored

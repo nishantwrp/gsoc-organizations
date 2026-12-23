@@ -193,6 +193,9 @@ export const createServiceWorkerUpdateManager = (customEnv, options = {}) => {
     let hasController = Boolean(swContainer.controller)
 
     const handleControllerChange = () => {
+      if (env.window && env.window.__gsocSwControllerChanged) {
+        env.window.__gsocSwControllerChanged = false
+      }
       if (!hasController) {
         hasController = true
         return
@@ -221,6 +224,11 @@ export const createServiceWorkerUpdateManager = (customEnv, options = {}) => {
         checkForUpdate()
       }
     }, periodicIntervalMs)
+
+    if (env.window?.__gsocSwControllerChanged) {
+      env.window.__gsocSwControllerChanged = false
+      notifyUpdateReady(currentRegistration)
+    }
 
     if (typeof swContainer.getRegistration === "function") {
       swContainer
