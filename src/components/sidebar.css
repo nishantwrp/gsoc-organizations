@@ -219,6 +219,18 @@
   color: var(--accent-primary);
 }
 
+.sidebar-quick-hub-pill--highlight {
+  border-color: var(--accent-secondary-border);
+  background-color: var(--accent-secondary-soft);
+  color: var(--accent-secondary);
+}
+
+.sidebar-quick-hub-pill--highlight:hover {
+  border-color: var(--accent-secondary);
+  background-color: var(--accent-secondary);
+  color: #ffffff;
+}
+
 /* Org detail sidebar navigation state */
 .sidebar-org-nav {
   padding: 16px;

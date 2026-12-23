@@ -8,7 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const config = getProgramConfig()
   const baseUrl = config.site.siteUrl.replace(/\/+$/, "")
   const organizations = getAllOrganizations()
-  const seoPaths = getAllSeoPaths()
+  const seoPaths = ["/programs/", "/contribute/", ...getAllSeoPaths()]
 
   return [
     {
@@ -19,7 +19,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...seoPaths.map(path => ({
       url: `${baseUrl}${path}`,
       changeFrequency: "weekly" as const,
-      priority: path === "/stats/" || path.startsWith("/year/") ? 0.9 : 0.8,
+      priority:
+        path === "/programs/" ||
+        path === "/contribute/" ||
+        path === "/stats/" ||
+        path.startsWith("/year/")
+          ? 0.9
+          : 0.8,
     })),
     ...organizations.map(org => ({
       url: `${baseUrl}/organization/${org.slug}/`,
