@@ -1,5 +1,7 @@
+const path = require("path")
 const slugify = require("slugify")
 const { compileData } = require("./api/compile-data")
+const { appendContentHashToSw } = require("./scripts/sw-content-hash")
 
 const getAllNodesData = organizations => {
   const filtersIndexes = {
@@ -146,5 +148,15 @@ exports.createPages = ({ actions: { createPage } }) => {
         },
       },
     })
+  }
+}
+
+exports.onPostBuild = ({ reporter }) => {
+  const publicDir = path.join(process.cwd(), "public")
+  const contentHash = appendContentHashToSw(publicDir)
+  if (contentHash) {
+    reporter.info(
+      `Appended site content hash (${contentHash.slice(0, 12)}) to public/sw.js`
+    )
   }
 }
