@@ -1,6 +1,7 @@
 import fs from "fs"
 import os from "os"
 import path from "path"
+import vm from "vm"
 import { describe, expect, it, vi } from "vitest"
 
 import { createServiceWorkerUpdateManager } from "../src/utils/serviceWorkerUpdate"
@@ -10,6 +11,11 @@ const {
   appendContentHashToSw,
   computeSiteContentHash,
 } = require("../scripts/sw-content-hash")
+const {
+  LEGACY_GATSBY_MIGRATION_MARKER,
+  LEGACY_GATSBY_MIGRATION_SCRIPT,
+  appendLegacyGatsbyMigrationToSw,
+} = require("../scripts/postbuild-sw")
 
 const createMockEventTarget = () => {
   const listeners = new Map()
@@ -297,5 +303,165 @@ describe("src/utils/serviceWorkerUpdate", () => {
     expect(await manager.checkForUpdate()).toBe(false)
     expect(() => manager.init()).not.toThrow()
     expect(() => manager.applyUpdate()).not.toThrow()
+  })
+
+  it("shows update popup immediately when controllerchange occurred before init", () => {
+    const { env, win } = createMockEnv({
+      initialController: { id: "v2" },
+    })
+    win.__gsocSwControllerChanged = true
+
+    const manager = createServiceWorkerUpdateManager(env)
+    const cleanup = manager.init()
+
+    expect(manager.getState().isVisible).toBe(true)
+    expect(win.__gsocSwControllerChanged).toBe(false)
+
+    cleanup()
+  })
+})
+
+describe("scripts/postbuild-sw legacy Gatsby migration", () => {
+  const runMigrationScriptInSwSandbox = ({
+    cacheNames = [],
+    windowClients = [],
+  } = {}) => {
+    const listeners = new Map()
+    const deletedCaches = []
+    const deletedDbs = []
+    const skipWaiting = vi.fn()
+    const claim = vi.fn(async () => {})
+    const matchAll = vi.fn(async () => windowClients)
+
+    const selfMock = {
+      addEventListener(type, fn) {
+        if (!listeners.has(type)) listeners.set(type, [])
+        listeners.get(type).push(fn)
+      },
+      skipWaiting,
+      clients: { claim, matchAll },
+    }
+
+    const cachesMock = {
+      keys: vi.fn(async () => cacheNames),
+      delete: vi.fn(async name => {
+        deletedCaches.push(name)
+        return true
+      }),
+    }
+
+    const indexedDBMock = {
+      deleteDatabase: vi.fn(name => {
+        deletedDbs.push(name)
+      }),
+    }
+
+    vm.runInNewContext(LEGACY_GATSBY_MIGRATION_SCRIPT, {
+      self: selfMock,
+      caches: cachesMock,
+      indexedDB: indexedDBMock,
+      URL,
+    })
+
+    const trigger = async (type, event = {}) => {
+      const waitPromises = []
+      const evt = {
+        ...event,
+        waitUntil: p => waitPromises.push(Promise.resolve(p)),
+      }
+      for (const fn of listeners.get(type) || []) {
+        fn(evt)
+      }
+      await Promise.all(waitPromises)
+    }
+
+    return {
+      trigger,
+      skipWaiting,
+      claim,
+      matchAll,
+      deletedCaches,
+      deletedDbs,
+    }
+  }
+
+  it("appends the migration script idempotently to sw.js", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gsoc-sw-mig-test-"))
+    try {
+      expect(appendLegacyGatsbyMigrationToSw(tmpDir)).toBe(false)
+
+      fs.writeFileSync(path.join(tmpDir, "sw.js"), "console.log('sw')\n")
+      expect(appendLegacyGatsbyMigrationToSw(tmpDir)).toBe(true)
+      expect(appendLegacyGatsbyMigrationToSw(tmpDir)).toBe(true)
+
+      const contents = fs.readFileSync(path.join(tmpDir, "sw.js"), "utf8")
+      expect(contents.split(LEGACY_GATSBY_MIGRATION_MARKER)).toHaveLength(2)
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true })
+    }
+  })
+
+  it("clears legacy Gatsby caches/IDB and navigates open clients on migration activate", async () => {
+    const homeClient = {
+      url: "https://www.gsocorganizations.dev/",
+      navigate: vi.fn(async () => {}),
+    }
+    const fallbackClient = {
+      url: "https://www.gsocorganizations.dev/offline-plugin-app-shell-fallback/",
+      navigate: vi.fn(async () => {}),
+    }
+
+    const sandbox = runMigrationScriptInSwSandbox({
+      cacheNames: [
+        "gatsby-plugin-offline-precache-v2-https://www.gsocorganizations.dev/",
+        "gatsby-plugin-offline-runtime-https://www.gsocorganizations.dev/",
+        "workbox-precache-v2-https://www.gsocorganizations.dev/",
+        "gsoc-pages-cache",
+      ],
+      windowClients: [homeClient, fallbackClient],
+    })
+
+    await sandbox.trigger("activate")
+
+    expect(sandbox.claim).toHaveBeenCalledTimes(1)
+    expect(sandbox.deletedCaches).toEqual([
+      "gatsby-plugin-offline-precache-v2-https://www.gsocorganizations.dev/",
+      "gatsby-plugin-offline-runtime-https://www.gsocorganizations.dev/",
+    ])
+    expect(sandbox.deletedDbs).toEqual(["keyval-store"])
+    expect(homeClient.navigate).toHaveBeenCalledWith(
+      "https://www.gsocorganizations.dev/"
+    )
+    expect(fallbackClient.navigate).toHaveBeenCalledWith(
+      "https://www.gsocorganizations.dev/"
+    )
+  })
+
+  it("does not force-navigate clients on normal Next.js updates without legacy Gatsby caches", async () => {
+    const homeClient = {
+      url: "https://www.gsocorganizations.dev/",
+      navigate: vi.fn(async () => {}),
+    }
+
+    const sandbox = runMigrationScriptInSwSandbox({
+      cacheNames: [
+        "workbox-precache-v2-https://www.gsocorganizations.dev/",
+        "gsoc-pages-cache",
+      ],
+      windowClients: [homeClient],
+    })
+
+    await sandbox.trigger("activate")
+
+    expect(sandbox.claim).toHaveBeenCalledTimes(1)
+    expect(sandbox.deletedCaches).toEqual([])
+    expect(sandbox.deletedDbs).toEqual([])
+    expect(homeClient.navigate).not.toHaveBeenCalled()
+  })
+
+  it("handles SKIP_WAITING messages cleanly", async () => {
+    const sandbox = runMigrationScriptInSwSandbox()
+    await sandbox.trigger("message", { data: { type: "SKIP_WAITING" } })
+    expect(sandbox.skipWaiting).toHaveBeenCalledTimes(1)
   })
 })
