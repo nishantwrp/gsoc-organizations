@@ -51,10 +51,47 @@
   color: var(--text-secondary);
 }
 
+.org-info-newcomer-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--banner-border);
+  background-color: var(--banner-bg);
+  color: var(--banner-text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.org-info-newcomer-icon {
+  margin-top: 3px;
+  flex-shrink: 0;
+  color: var(--banner-accent);
+}
+
+.org-info-newcomer-heading {
+  font-weight: 700;
+}
+
+.org-info-newcomer-link {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
 .org-info-actions {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.org-info-primary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .org-info-primary-btn {
@@ -63,11 +100,11 @@
   justify-content: center;
   gap: 8px;
   width: fit-content;
-  padding: 9px 18px;
+  padding: 9px 16px;
   border-radius: var(--radius-sm);
   background-color: var(--accent-primary);
   color: #ffffff;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   box-shadow: var(--shadow-xs);
   transition:
@@ -82,6 +119,49 @@
 
 .org-info-primary-btn:active {
   transform: scale(0.98);
+}
+
+.org-info-gfi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-secondary-border);
+  background-color: var(--accent-secondary-soft);
+  color: var(--accent-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.org-info-gfi-btn:hover {
+  background-color: var(--accent-secondary);
+  border-color: var(--accent-secondary);
+  color: #ffffff;
+}
+
+.org-info-github-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.org-info-github-btn:hover {
+  background-color: var(--bg-subtle);
 }
 
 .org-info-btn-ext {
@@ -223,4 +303,17 @@
   background-color: var(--bg-subtle);
   border-color: var(--accent-secondary-border);
   color: var(--accent-secondary);
+}
+
+.org-info-pill--program {
+  background-color: var(--banner-bg);
+  border: 1px solid var(--banner-border);
+  color: var(--banner-text);
+  border-radius: var(--radius-full);
+}
+
+.org-info-pill--program:hover {
+  background-color: var(--banner-accent);
+  border-color: var(--banner-accent);
+  color: #ffffff;
 }

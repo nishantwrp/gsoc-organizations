@@ -17,6 +17,8 @@ import {
   faFolderOpen,
   faTags,
   faSeedling,
+  faCompass,
+  faCodePullRequest,
 } from "@fortawesome/free-solid-svg-icons"
 import type { FilterCatalog } from "@/types/organization"
 import { useOptionalExploreState } from "@/context/explore-state"
@@ -48,6 +50,16 @@ function SidebarComponent({
     filterCatalog?.years?.[0]?.name ?? String(getLatestPublishedYear())
 
   const exploreLinks = [
+    {
+      href: "/programs/",
+      label: "Programs (LFX, Outreachy…)",
+      icon: faCompass,
+    },
+    {
+      href: "/contribute/",
+      label: "First Contributions",
+      icon: faCodePullRequest,
+    },
     {
       href: getYearPath(latestYear),
       label: `GSoC ${latestYear} Orgs`,
@@ -177,8 +189,22 @@ function SidebarComponent({
             </div>
             <nav
               className="sidebar-quick-hubs"
-              aria-label="Browse hubs and statistics"
+              aria-label="Browse programs, contribute guide, and hubs"
             >
+              <Link
+                href="/programs/"
+                className="sidebar-quick-hub-pill sidebar-quick-hub-pill--highlight"
+                onClick={onClose}
+              >
+                Programs
+              </Link>
+              <Link
+                href="/contribute/"
+                className="sidebar-quick-hub-pill sidebar-quick-hub-pill--highlight"
+                onClick={onClose}
+              >
+                Contribute
+              </Link>
               <Link
                 href="/stats/"
                 className="sidebar-quick-hub-pill"
@@ -199,13 +225,6 @@ function SidebarComponent({
                 onClick={onClose}
               >
                 Years
-              </Link>
-              <Link
-                href="/first-time-organizations/"
-                className="sidebar-quick-hub-pill"
-                onClick={onClose}
-              >
-                New Orgs
               </Link>
             </nav>
           </div>

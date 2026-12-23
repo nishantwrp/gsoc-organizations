@@ -1,3 +1,76 @@
+.org-card-shell {
+  position: relative;
+  height: 100%;
+}
+
+.org-card-quick-actions {
+  position: absolute;
+  z-index: 3;
+  top: 7px;
+  left: 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.org-card-icon-action {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  opacity: 0.92;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.org-card-icon-action:hover:not(:disabled) {
+  opacity: 1;
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  transform: scale(1.06);
+}
+
+.org-card-icon-action--saved {
+  opacity: 1;
+  border-color: var(--accent-warm);
+  background-color: var(--accent-warm);
+  color: #111827;
+}
+
+.org-card-icon-action--saved:hover:not(:disabled) {
+  border-color: var(--accent-warm);
+  color: #111827;
+}
+
+.org-card-icon-action--compared {
+  opacity: 1;
+  border-color: var(--accent-secondary);
+  background-color: var(--accent-secondary);
+  color: #ffffff;
+}
+
+.org-card-icon-action--compared:hover:not(:disabled) {
+  border-color: var(--accent-secondary);
+  color: #ffffff;
+}
+
+.org-card-icon-action:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .org-card-link-wrap {
   display: block;
   height: 100%;
@@ -22,7 +95,7 @@
     border-color var(--transition-base);
 }
 
-.org-card-link-wrap:hover .org-card-container {
+.org-card-shell:hover .org-card-container {
   transform: translateY(-3px);
   box-shadow: var(--shadow-lg);
   border-color: var(--accent-primary-border);
@@ -34,8 +107,8 @@
 }
 
 .org-card-logo-container {
-  height: 110px;
-  padding: 18px 24px;
+  height: 112px;
+  padding: 22px 28px;
 }
 
 .org-card-new-badge {
@@ -136,6 +209,25 @@
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   flex-shrink: 0;
+}
+
+.org-card-programs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.org-card-program-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--banner-border);
+  background-color: var(--banner-bg);
+  color: var(--banner-text);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .org-card-description {

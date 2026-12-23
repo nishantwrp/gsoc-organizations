@@ -1,3 +1,34 @@
+.index-discovery-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.index-discovery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--accent-secondary-border);
+  background-color: var(--accent-secondary-soft);
+  color: var(--accent-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.index-discovery-pill:hover {
+  background-color: var(--accent-secondary);
+  border-color: var(--accent-secondary);
+  color: #ffffff;
+}
+
 .index-toolbar {
   display: flex;
   align-items: center;
@@ -11,6 +42,60 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.index-toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.index-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.index-tool-btn:hover {
+  border-color: var(--accent-primary-border);
+  color: var(--accent-primary);
+}
+
+.index-tool-btn--saved-active {
+  border-color: var(--accent-warm);
+  background-color: var(--accent-warm);
+  color: #111827;
+}
+
+.index-tool-btn--saved-active:hover {
+  border-color: var(--accent-warm);
+  color: #111827;
+}
+
+.index-tool-btn--compare {
+  border-color: var(--accent-secondary-border);
+  background-color: var(--accent-secondary-soft);
+  color: var(--accent-secondary);
+}
+
+.index-tool-btn--compare:hover {
+  border-color: var(--accent-secondary);
+  background-color: var(--accent-secondary);
+  color: #ffffff;
 }
 
 .index-heading {
