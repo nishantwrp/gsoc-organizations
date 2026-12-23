@@ -1,6 +1,12 @@
 import React from "react"
 import PropTypes from "prop-types"
 import { connect } from "react-redux"
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import {
+  faChevronDown,
+  faMagnifyingGlass,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons"
 
 import "./filter.css"
 
@@ -9,81 +15,153 @@ import FilterTemplate, {
   mapStateWithProps,
 } from "./filter-template"
 import FilterModal from "./filter-modal"
-import { Checkbox, Input, Divider } from "semantic-ui-react"
 
 class Filter extends FilterTemplate {
   DEFAULT_OPTIONS_DISPLAYED = 6
 
   constructor(props) {
-    super(props, {})
+    super(props, {
+      expanded: true,
+    })
+  }
+
+  toggleExpanded = () => {
+    this.setState(prev => ({ expanded: !prev.expanded }))
+  }
+
+  clearSearch = () => {
+    this.setState({ searchQuery: "" })
   }
 
   render() {
-    let filteredCheckboxes = this.getFilteredOptionsIndexes().map(index => {
-      return (
-        <tr>
-          <td>
-            <Checkbox
-              checked={this.isIndexSelected(index)}
-              label={this.getCheckboxLabel(index)}
-              value={this.isIndexSelected(index)}
-              onChange={this.toggleChecked(index)}
-            />
-          </td>
-        </tr>
-      )
-    })
+    const allOptions = this.getAllOptions()
+    const selectedCount = this.getOptionIndexes(true).length
+    const filteredIndexes = this.getFilteredOptionsIndexes()
 
-    const max_options_displayed = Math.max(
-      this.getOptionIndexes(true).length,
+    const maxOptionsDisplayed = Math.max(
+      selectedCount,
       this.DEFAULT_OPTIONS_DISPLAYED
     )
-    const num_options_displayed = Math.min(
-      max_options_displayed,
-      filteredCheckboxes.length
+    const numOptionsDisplayed = Math.min(
+      maxOptionsDisplayed,
+      filteredIndexes.length
     )
-    filteredCheckboxes = filteredCheckboxes.slice(0, num_options_displayed)
-    const displayModalOption =
-      this.getAllOptions().length > num_options_displayed
+    const visibleIndexes = filteredIndexes.slice(0, numOptionsDisplayed)
+    const displayModalOption = allOptions.length > numOptionsDisplayed
+    const showSearch = allOptions.length > this.DEFAULT_OPTIONS_DISPLAYED
 
     return (
-      <div className="filter-filter">
-        <div className="filter-topic">
-          <u>{this.getDisplayableName()}</u>
-        </div>
-        <div className="filter-search">
-          <Input
-            size="mini"
-            icon="search"
-            value={this.state.searchQuery}
-            placeholder={`Search ${this.props.name}`}
-            onChange={this.handleSearchQuery.bind(this)}
+      <section
+        className={`filter-section ${
+          this.props.showDivider ? "filter-section--bordered" : ""
+        }`}
+      >
+        <button
+          type="button"
+          className="filter-section-header"
+          onClick={this.toggleExpanded}
+          aria-expanded={this.state.expanded}
+        >
+          <span className="filter-section-title">
+            <span>{this.getDisplayableName()}</span>
+            {selectedCount > 0 && (
+              <span className="filter-section-count">{selectedCount}</span>
+            )}
+          </span>
+          <FontAwesomeIcon
+            icon={faChevronDown}
+            className={`filter-section-chevron ${
+              this.state.expanded ? "filter-section-chevron--open" : ""
+            }`}
           />
-        </div>
-        <div className="filter-boxes">
-          <center>
-            <div className="filter-boxes-container">
-              <table>
-                <tbody>{filteredCheckboxes}</tbody>
-              </table>
+        </button>
+
+        {this.state.expanded && (
+          <div className="filter-section-body">
+            {showSearch && (
+              <div className="filter-search-wrap">
+                <FontAwesomeIcon
+                  icon={faMagnifyingGlass}
+                  className="filter-search-icon"
+                />
+                <input
+                  type="text"
+                  className="filter-search-input"
+                  value={this.state.searchQuery}
+                  placeholder={`Search ${this.props.name}...`}
+                  aria-label={`Search ${this.props.name}`}
+                  onChange={e => this.handleSearchQuery(e)}
+                />
+                {this.state.searchQuery && (
+                  <button
+                    type="button"
+                    className="filter-search-clear"
+                    onClick={this.clearSearch}
+                    aria-label={`Clear ${this.props.name} search`}
+                  >
+                    <FontAwesomeIcon icon={faXmark} />
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="filter-options-list">
+              {visibleIndexes.length === 0 ? (
+                <div className="filter-no-matches">No matches found</div>
+              ) : (
+                visibleIndexes.map(index => {
+                  const option = this.getOptionFromIndex(index)
+                  const checked = this.isIndexSelected(index)
+                  const showCount =
+                    typeof option.frequency === "number" && option.frequency > 0
+
+                  return (
+                    <label
+                      key={option.name}
+                      className={`filter-option-row ${
+                        checked ? "filter-option-row--selected" : ""
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        className="filter-checkbox-native"
+                        checked={checked}
+                        onChange={this.toggleChecked(index)}
+                      />
+                      <span
+                        className="filter-checkbox-box"
+                        aria-hidden="true"
+                      />
+                      <span className="filter-option-label" title={option.name}>
+                        {option.name}
+                      </span>
+                      {showCount && (
+                        <span className="filter-option-freq">
+                          {option.frequency}
+                        </span>
+                      )}
+                    </label>
+                  )
+                })
+              )}
             </div>
-          </center>
-        </div>
-        <div style={displayModalOption ? {} : { display: "none" }}>
-          <FilterModal
-            name={this.props.name}
-            choices={this.props.choices}
-            sortBy={this.props.sortBy}
-            order={this.props.order}
-            trigger={<div className="filter-view-more">View all</div>}
-          />
-        </div>
-        <div style={this.props.showDivider ? {} : { display: "none" }}>
-          <center>
-            <Divider className="filter-divider" />
-          </center>
-        </div>
-      </div>
+
+            {displayModalOption && (
+              <FilterModal
+                name={this.props.name}
+                choices={this.props.choices}
+                sortBy={this.props.sortBy}
+                order={this.props.order}
+                trigger={
+                  <button type="button" className="filter-view-more-btn">
+                    View all ({allOptions.length})
+                  </button>
+                }
+              />
+            )}
+          </div>
+        )}
+      </section>
     )
   }
 }

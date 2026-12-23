@@ -20,12 +20,23 @@ const updateFiltersInUrl = filters => {
 
 const ensureAllFilters = o => {
   for (const filter of FILTERS) {
-    o[filter] = o[filter] || []
+    o[filter] = Array.isArray(o[filter]) ? o[filter] : []
   }
 }
 
 export const getFiltersFromSearchUrl = () => {
-  const filters = JSON.parse(getSearchParam("filters")) || {}
+  let filters = {}
+  try {
+    const raw = getSearchParam("filters")
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        filters = parsed
+      }
+    }
+  } catch (e) {
+    filters = {}
+  }
   ensureAllFilters(filters)
   return filters
 }

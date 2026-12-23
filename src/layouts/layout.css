@@ -1,27 +1,15 @@
-body {
-  margin: 0px;
-  padding: 0px;
-  min-height: 100vh;
-  background-color: #fdfdfd;
-}
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
-
-a:hover {
-  color: inherit;
-}
+@import "../styles/theme.css";
 
 @font-face {
   font-family: "Galano Grotesque Alt Medium";
   src: url("/fonts/GalanoGrotesqueAltMedium.woff");
+  font-display: swap;
 }
 
 @font-face {
   font-family: "Galano Grotesque Alt Light";
   src: url("/fonts/GalanoGrotesqueAltLight.otf");
+  font-display: swap;
 }
 
 .noselect {
@@ -32,4 +20,175 @@ a:hover {
   -ms-user-select: none; /* Internet Explorer/Edge */
   user-select: none; /* Non-prefixed version, currently
                                   supported by Chrome, Edge, Opera and Firefox */
+}
+
+/* Unified CSS-responsive app shell (prevents SSR -> mobile hydration flash) */
+.app-layout-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+}
+
+.app-layout-sidebar-slot {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+}
+
+.app-layout-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-layout-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  height: var(--topbar-height);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background-color: var(--bg-topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.app-topbar-mobile-left {
+  display: none;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.app-topbar-mobile-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.app-topbar-mobile-brand {
+  letter-spacing: -0.01em;
+}
+
+.app-topbar-primary {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.app-topbar-desktop-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.app-topbar-desktop-back:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.app-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.app-topbar-drawer-btn {
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 15px;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.app-topbar-drawer-btn:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.app-topbar-filter-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.app-layout-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 28px 40px;
+}
+
+@media (max-width: 991px) {
+  .app-layout-sidebar-slot {
+    width: 0;
+  }
+
+  .app-layout-topbar {
+    height: var(--mobile-topbar-height);
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .app-topbar-mobile-left {
+    display: flex;
+  }
+
+  .app-topbar-desktop-back {
+    display: none;
+  }
+
+  .app-topbar-drawer-btn {
+    display: inline-flex;
+  }
+
+  .app-layout-content {
+    padding: 14px 14px 32px;
+  }
 }

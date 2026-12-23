@@ -1,92 +1,207 @@
-.org-card-container {
-  width: 100%;
-  border: 1px solid rgb(230, 236, 241);
+.org-card-link-wrap {
+  display: block;
   height: 100%;
-  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
 }
 
-.org-card-container:hover {
-  box-shadow: 0 4.5px 5.5px -2.5px rgba(0, 0, 0, 0.2),
-    0 9px 14px 1px rgba(0, 0, 0, 0.14), 0 3.5px 17px 3px rgba(0, 0, 0, 0.12);
+.org-card-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.org-card-link-wrap:hover .org-card-container {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--accent-primary-border);
+}
+
+.org-card-link-wrap:focus-visible .org-card-container {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-primary-soft);
 }
 
 .org-card-logo-container {
-  height: 128px;
-  padding: 5% 10%;
+  height: 110px;
+  padding: 18px 24px;
 }
 
-.org-card-logo {
-  background-size: contain;
-  background-position: center center;
-  background-repeat: no-repeat;
-  height: 100%;
-  width: 100%;
-}
-
-.org-card-name-container {
-  justify-content: center;
-  text-align: center;
-  padding-top: 2%;
-  padding-left: 10%;
-  padding-right: 10%;
-  font-size: 16px;
-  font-family: "Galano Grotesque Alt Medium";
-}
-
-.org-card-description-container {
-  padding: 2% 3%;
-  font-family: "Galano Grotesque Alt Light";
-}
-
-.org-card-category-container {
-  text-align: center;
-  padding: 2% 2%;
-}
-
-.org-card-category-container span {
-  display: inline-block;
-  width: inherit;
-  padding: 3px;
-  background-color: #db6400;
+.org-card-new-badge {
+  position: absolute;
+  z-index: 2;
+  top: 9px;
+  right: 9px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background-color: #d95d00;
   color: #ffffff;
-  border-radius: 5px;
-  font-family: "Galano Grotesque Alt Medium";
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.org-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 15px 16px 16px;
+  gap: 10px;
+}
+
+.org-card-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.org-card-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color var(--transition-fast);
+}
+
+.org-card-link-wrap:hover .org-card-name {
+  color: var(--accent-primary);
+}
+
+.org-card-external-icon {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  opacity: 0;
+  transform: translate(-2px, 2px);
+  flex-shrink: 0;
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.org-card-link-wrap:hover .org-card-external-icon {
+  opacity: 1;
+  transform: translate(0, 0);
+  color: var(--accent-primary);
+}
+
+.org-card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.org-card-category {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background-color: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.org-card-project-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.org-card-description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.org-card-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .org-card-years-container {
-  padding: 2% 2%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .org-card-year {
-  display: inline-block;
-  margin: 3px;
-  padding: 3px;
-  background-color: #16697a;
-  color: white;
-  border-radius: 2px;
-  font-family: "Galano Grotesque Alt Medium";
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background-color: var(--accent-secondary-soft);
+  color: var(--accent-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
 }
 
 .org-card-technologies-container {
-  padding: 2% 2%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 .org-card-technology {
-  display: inline-block;
-  margin: 3px;
-  padding: 3px;
-  border: 1px solid #db6400;
-  color: #db6400;
-  border-radius: 2px;
-  font-family: "Galano Grotesque Alt Medium";
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .org-card-technology-extra {
-  text-decoration: underline;
-  display: inline-block;
-  margin: 3px;
-  padding: 3px;
-  color: #db6400;
-  border-radius: 2px;
-  font-family: "Galano Grotesque Alt Medium";
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  color: var(--accent-primary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
 }

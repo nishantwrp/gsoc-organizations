@@ -1,0 +1,252 @@
+/* Design System Tokens & Global Theme Overrides */
+
+:root {
+  /* Fonts */
+  --font-display:
+    "Plus Jakarta Sans", "Galano Grotesque Alt Medium", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Light Mode Palette (Refined Warm Burnt Orange + Deep Ocean Teal) */
+  --bg-canvas: #f7f8fa;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #f2f4f7;
+  --bg-subtle: #ebeef3;
+  --bg-elevated: #ffffff;
+  --bg-topbar: rgba(255, 255, 255, 0.88);
+  --bg-logo-stage: #ffffff;
+
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --text-inverse: #ffffff;
+
+  --border-subtle: #e5e7eb;
+  --border-strong: #d1d5db;
+  --border-card: rgba(17, 24, 39, 0.08);
+
+  --accent-primary: #d95d00;
+  --accent-primary-hover: #b84d00;
+  --accent-primary-soft: rgba(217, 93, 0, 0.1);
+  --accent-primary-border: rgba(217, 93, 0, 0.28);
+
+  --accent-secondary: #146373;
+  --accent-secondary-hover: #0e4d5a;
+  --accent-secondary-soft: rgba(20, 99, 115, 0.1);
+  --accent-secondary-border: rgba(20, 99, 115, 0.26);
+
+  --accent-warm: #f59e0b;
+
+  --banner-bg: #ecfdf5;
+  --banner-border: #a7f3d0;
+  --banner-text: #065f46;
+  --banner-accent: #059669;
+
+  --notice-bg: #fff7ed;
+  --notice-border: #fed7aa;
+  --notice-text: #9a3412;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm:
+    0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md:
+    0 4px 12px -2px rgba(15, 23, 42, 0.08),
+    0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg:
+    0 14px 28px -8px rgba(15, 23, 42, 0.14),
+    0 4px 10px -4px rgba(15, 23, 42, 0.06);
+
+  /* Radii */
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Layout Dimensions */
+  --sidebar-width: 292px;
+  --topbar-height: 64px;
+  --mobile-topbar-height: 60px;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-base: 220ms cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0d1117;
+  --bg-surface: #151b23;
+  --bg-sidebar: #11161d;
+  --bg-subtle: #1e2631;
+  --bg-elevated: #1b222c;
+  --bg-topbar: rgba(21, 27, 35, 0.88);
+  --bg-logo-stage: #ffffff;
+
+  --text-primary: #f0f3f6;
+  --text-secondary: #a8b3c2;
+  --text-muted: #7c8898;
+  --text-inverse: #0d1117;
+
+  --border-subtle: #26303d;
+  --border-strong: #374456;
+  --border-card: rgba(240, 243, 246, 0.08);
+
+  --accent-primary: #f28738;
+  --accent-primary-hover: #ff9d52;
+  --accent-primary-soft: rgba(242, 135, 56, 0.14);
+  --accent-primary-border: rgba(242, 135, 56, 0.34);
+
+  --accent-secondary: #3eb1c7;
+  --accent-secondary-hover: #5cc4d8;
+  --accent-secondary-soft: rgba(62, 177, 199, 0.14);
+  --accent-secondary-border: rgba(62, 177, 199, 0.34);
+
+  --accent-warm: #fbbf24;
+
+  --banner-bg: rgba(16, 185, 129, 0.12);
+  --banner-border: rgba(16, 185, 129, 0.28);
+  --banner-text: #a7f3d0;
+  --banner-accent: #34d399;
+
+  --notice-bg: rgba(242, 135, 56, 0.12);
+  --notice-border: rgba(242, 135, 56, 0.3);
+  --notice-text: #fdba74;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 36px -8px rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+a:hover {
+  color: inherit;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+svg.svg-inline--fa {
+  display: inline-block;
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
+
+/* Accessible focus outlines */
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Semantic UI Modal dark/light harmonization */
+.ui.dimmer {
+  background-color: rgba(9, 13, 19, 0.65) !important;
+  backdrop-filter: blur(4px);
+}
+
+.ui.modal {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
+  overflow: hidden;
+}
+
+.ui.modal > .header {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  font-size: 1.15rem !important;
+  padding: 1.1rem 1.4rem !important;
+}
+
+.ui.modal > .content {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  padding: 1.25rem 1.4rem !important;
+}
+
+.ui.modal > .actions {
+  background: var(--bg-sidebar) !important;
+  border-top: 1px solid var(--border-subtle) !important;
+  padding: 0.9rem 1.4rem !important;
+}
+
+/* Semantic UI Popup harmonization */
+.ui.popup {
+  background: var(--bg-elevated) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-subtle) !important;
+  box-shadow: var(--shadow-md) !important;
+  border-radius: var(--radius-sm) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12.5px !important;
+}
+
+.ui.popup:before {
+  background: var(--bg-elevated) !important;
+  box-shadow: 1px 1px 0 0 var(--border-subtle) !important;
+}

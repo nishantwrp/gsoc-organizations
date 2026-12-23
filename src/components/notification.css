@@ -1,0 +1,55 @@
+.notification-banner {
+  display: flex;
+  align-items: center;
+  padding: 11px 16px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--banner-border);
+  background-color: var(--banner-bg);
+  color: var(--banner-text);
+}
+
+.notification-content {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.notification-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(16, 185, 129, 0.16);
+  color: var(--banner-accent);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.notification-text {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.notification-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: inherit;
+}
+
+.notification-link:hover {
+  opacity: 0.85;
+}
+
+.notification-link-icon {
+  font-size: 10.5px;
+}

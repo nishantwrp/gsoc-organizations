@@ -1,221 +1,257 @@
 import React from "react"
 import PropTypes from "prop-types"
+import { Link } from "gatsby"
+import { OutboundLink } from "gatsby-plugin-google-gtag"
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import {
+  faGlobe,
+  faEnvelope,
+  faComments,
+  faAt,
+  faBookOpen,
+  faArrowUpRightFromSquare,
+  faLightbulb,
+} from "@fortawesome/free-solid-svg-icons"
+import { faXTwitter } from "@fortawesome/free-brands-svg-icons"
 
 import "./org-info.css"
+import OrgLogo from "./org-logo"
 
-import { OutboundLink } from "gatsby-plugin-google-gtag"
-import {
-  Divider,
-  Button,
-  Header,
-  Icon,
-  Popup,
-  Message,
-} from "semantic-ui-react"
+const buildFilterUrl = (filterKey, value) => {
+  const payload = { [filterKey]: [value] }
+  return `/?filters=${encodeURIComponent(JSON.stringify(payload))}`
+}
 
 const OrgInfo = ({ data }) => {
-  const years = Object.keys(data.years)
-    .map(year => {
-      return (
-        <OutboundLink
-          href={data.years[year].projects_url}
-          rel="noreferrer"
-          target="_blank"
-        >
-          <span className="org-info-year">{year}</span>
-        </OutboundLink>
-      )
-    })
-    .reverse()
-
-  let technologies = data.technologies.map(tech => {
-    return <span className="org-info-technology">{tech}</span>
-  })
-
-  let topics = data.topics.map(topic => {
-    return <span className="org-info-topic">{topic}</span>
-  })
-
+  const yearKeys = Object.keys(data.years).sort().reverse()
   const isParticipatingIn2027 = "2027" in data.years
 
+  const socialLinks = [
+    data.twitter_url && {
+      key: "twitter",
+      href: data.twitter_url,
+      label: "X / Twitter",
+      icon: faXTwitter,
+    },
+    data.mailing_list && {
+      key: "mailing_list",
+      href: data.mailing_list,
+      label: "Mailing List",
+      icon: faEnvelope,
+    },
+    data.irc_channel && {
+      key: "irc",
+      href: data.irc_channel,
+      label: "Chat / IRC",
+      icon: faComments,
+    },
+    data.contact_email && {
+      key: "email",
+      href: data.contact_email,
+      label: "Email",
+      icon: faAt,
+    },
+    data.blog_url && {
+      key: "blog",
+      href: data.blog_url,
+      label: "Blog",
+      icon: faBookOpen,
+    },
+  ].filter(Boolean)
+
   return (
-    <div className="org-info-container">
-      <div
+    <div className="org-info-card">
+      <OrgLogo
+        src={data.image_url}
+        name={data.name}
+        backgroundColor={data.image_background_color}
+        priority={true}
         className="org-info-logo-container"
-        style={{
-          backgroundColor: data.image_background_color,
-        }}
-      >
-        <div
-          className="org-info-logo"
-          style={{
-            backgroundImage: `url(${data.image_url})`,
-          }}
-        ></div>
-      </div>
-      {!isParticipatingIn2027 && !!data.guide_url && (
-        <Message color="orange" style={{ margin: "1%" }}>
-          <Message.Header>
-            View the official{" "}
-            <OutboundLink
-              href={data.guide_url}
-              rel="noreferrer"
-              target="_blank"
-            >
-              <u>contribution guidelines</u>
-            </OutboundLink>{" "}
-            for {data.name}
-          </Message.Header>
-        </Message>
-      )}
-      {isParticipatingIn2027 && (
-        <Message color="orange" style={{ margin: "1%" }}>
-          <Message.Header>
-            {data.name} is participating in{" "}
-            <OutboundLink
-              href={data.years["2027"].projects_url}
-              rel="noreferrer"
-              target="_blank"
-            >
-              <u>GSoC 2027</u>
-            </OutboundLink>
-            . View the{" "}
-            <OutboundLink
-              href={data.ideas_url}
-              rel="noreferrer"
-              target="_blank"
-            >
-              <u>ideas list</u>
-            </OutboundLink>{" "}
-            {!!data.guide_url && (
-              <>
-                and the{" "}
+      />
+
+      <div className="org-info-body">
+        {!isParticipatingIn2027 && !!data.guide_url && (
+          <div className="org-info-callout">
+            <FontAwesomeIcon
+              icon={faLightbulb}
+              className="org-info-callout-icon"
+              aria-hidden="true"
+            />
+            <span>
+              View the official{" "}
+              <OutboundLink
+                href={data.guide_url}
+                rel="noreferrer"
+                target="_blank"
+                className="org-info-callout-link"
+              >
+                contribution guidelines
+              </OutboundLink>{" "}
+              for {data.name}.
+            </span>
+          </div>
+        )}
+
+        {isParticipatingIn2027 && (
+          <div className="org-info-callout">
+            <FontAwesomeIcon
+              icon={faLightbulb}
+              className="org-info-callout-icon"
+              aria-hidden="true"
+            />
+            <span>
+              {data.name} is participating in{" "}
+              <OutboundLink
+                href={data.years["2027"].projects_url}
+                rel="noreferrer"
+                target="_blank"
+                className="org-info-callout-link"
+              >
+                GSoC 2027
+              </OutboundLink>
+              . View the{" "}
+              <OutboundLink
+                href={data.ideas_url}
+                rel="noreferrer"
+                target="_blank"
+                className="org-info-callout-link"
+              >
+                ideas list
+              </OutboundLink>
+              {!!data.guide_url && (
+                <>
+                  {" "}
+                  and{" "}
+                  <OutboundLink
+                    href={data.guide_url}
+                    rel="noreferrer"
+                    target="_blank"
+                    className="org-info-callout-link"
+                  >
+                    contribution guide
+                  </OutboundLink>
+                </>
+              )}
+              .
+            </span>
+          </div>
+        )}
+
+        <p className="org-info-description">{data.description}</p>
+
+        <div className="org-info-actions">
+          <OutboundLink
+            href={data.url}
+            rel="noreferrer"
+            target="_blank"
+            className="org-info-primary-btn"
+          >
+            <FontAwesomeIcon icon={faGlobe} />
+            <span>Visit Website</span>
+            <FontAwesomeIcon
+              icon={faArrowUpRightFromSquare}
+              className="org-info-btn-ext"
+            />
+          </OutboundLink>
+
+          {socialLinks.length > 0 && (
+            <div className="org-info-social-row">
+              {socialLinks.map(item => (
                 <OutboundLink
-                  href={data.guide_url}
+                  key={item.key}
+                  href={item.href}
                   rel="noreferrer"
                   target="_blank"
+                  className="org-info-social-btn"
+                  title={item.label}
+                  aria-label={item.label}
                 >
-                  <u>contribution guide</u>
-                </OutboundLink>{" "}
-              </>
-            )}
-            for this organization.
-          </Message.Header>
-        </Message>
-      )}
-      <div className="org-info-site-container">
-        <OutboundLink href={data.url} rel="noreferrer" target="_blank">
-          <Button icon labelPosition="left" color="orange">
-            <Icon name="world" />
-            Visit Site
-          </Button>
-        </OutboundLink>
+                  <FontAwesomeIcon icon={item.icon} />
+                  <span>{item.label}</span>
+                </OutboundLink>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="org-info-meta-sections">
+          <div className="org-info-meta-group">
+            <h3 className="org-info-meta-label">Category</h3>
+            <div className="org-info-pill-list">
+              <Link
+                to={buildFilterUrl("categories", data.category)}
+                className="org-info-pill org-info-pill--category"
+                title={`Browse organizations in ${data.category}`}
+              >
+                {data.category}
+              </Link>
+            </div>
+          </div>
+
+          <div className="org-info-meta-group">
+            <h3 className="org-info-meta-label">
+              GSoC Years{" "}
+              <span className="org-info-meta-hint">
+                (click to view archive)
+              </span>
+            </h3>
+            <div className="org-info-pill-list">
+              {yearKeys.map(year => (
+                <OutboundLink
+                  key={year}
+                  href={data.years[year].projects_url}
+                  rel="noreferrer"
+                  target="_blank"
+                  className="org-info-pill org-info-pill--year"
+                  title={`Open ${data.name} on GSoC ${year} archive`}
+                >
+                  <span>{year}</span>
+                  <FontAwesomeIcon
+                    icon={faArrowUpRightFromSquare}
+                    className="org-info-pill-ext"
+                  />
+                </OutboundLink>
+              ))}
+            </div>
+          </div>
+
+          {data.technologies?.length > 0 && (
+            <div className="org-info-meta-group">
+              <h3 className="org-info-meta-label">Technologies</h3>
+              <div className="org-info-pill-list">
+                {data.technologies.map(tech => (
+                  <Link
+                    key={tech}
+                    to={buildFilterUrl("technologies", tech)}
+                    className="org-info-pill org-info-pill--tech"
+                    title={`Find organizations using ${tech}`}
+                  >
+                    {tech}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {data.topics?.length > 0 && (
+            <div className="org-info-meta-group">
+              <h3 className="org-info-meta-label">Topics</h3>
+              <div className="org-info-pill-list">
+                {data.topics.map(topic => (
+                  <Link
+                    key={topic}
+                    to={buildFilterUrl("topics", topic)}
+                    className="org-info-pill org-info-pill--topic"
+                    title={`Find organizations with topic ${topic}`}
+                  >
+                    {topic}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-      <div className="org-info-site-container">
-        {data.twitter_url && (
-          <OutboundLink
-            href={data.twitter_url}
-            rel="noreferrer"
-            target="_blank"
-          >
-            <Popup
-              content="Twitter"
-              trigger={
-                <Button icon>
-                  <Icon name="twitter" />
-                </Button>
-              }
-            />
-          </OutboundLink>
-        )}
-        {data.mailing_list && (
-          <OutboundLink
-            href={data.mailing_list}
-            rel="noreferrer"
-            target="_blank"
-          >
-            <Popup
-              content="Mailing List"
-              trigger={
-                <Button icon color>
-                  <Icon name="envelope outline" />
-                </Button>
-              }
-            />
-          </OutboundLink>
-        )}
-        {data.irc_channel && (
-          <OutboundLink
-            href={data.irc_channel}
-            rel="noreferrer"
-            target="_blank"
-          >
-            <Popup
-              content="Communication Channel"
-              trigger={
-                <Button icon>
-                  <Icon name="comment" />
-                </Button>
-              }
-            />
-          </OutboundLink>
-        )}
-        {data.contact_email && (
-          <OutboundLink
-            href={data.contact_email}
-            rel="noreferrer"
-            target="_blank"
-          >
-            <Popup
-              content="Contact Email"
-              trigger={
-                <Button icon>
-                  <Icon name="mail" />
-                </Button>
-              }
-            />
-          </OutboundLink>
-        )}
-        {data.blog_url && (
-          <OutboundLink href={data.blog_url} rel="noreferrer" target="_blank">
-            <Popup
-              content="Blog"
-              trigger={
-                <Button icon>
-                  <Icon name="blogger" />
-                </Button>
-              }
-            />
-          </OutboundLink>
-        )}
-      </div>
-      <div className="org-info-description-container">{data.description}</div>
-      <center>
-        <Divider horizontal className="org-info-divider">
-          <Header as="h4">Category</Header>
-        </Divider>
-      </center>
-      <div className="org-info-category-container">
-        <span>{data.category}</span>
-      </div>
-      <center>
-        <Divider horizontal className="org-info-divider">
-          <Header as="h4">Years</Header>
-        </Divider>
-      </center>
-      <div className="org-info-years-container">{years}</div>
-      <center>
-        <Divider horizontal className="org-info-divider">
-          <Header as="h4">Technologies</Header>
-        </Divider>
-      </center>
-      <div className="org-info-technologies-container">{technologies}</div>
-      <center>
-        <Divider horizontal className="org-info-divider">
-          <Header as="h4">Topics</Header>
-        </Divider>
-      </center>
-      <div className="org-info-topics-container">{topics}</div>
     </div>
   )
 }

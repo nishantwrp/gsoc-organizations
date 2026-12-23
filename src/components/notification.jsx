@@ -1,32 +1,50 @@
 import React, { memo } from "react"
-import { Message } from "semantic-ui-react"
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import {
+  faBullhorn,
+  faArrowUpRightFromSquare,
+} from "@fortawesome/free-solid-svg-icons"
+
+import "./notification.css"
 
 const Notification = () => {
-  const style = {
-    width: "100%",
-    margin: "1rem",
-  }
-
   return (
-    <Message positive style={style}>
-      <Message.Header>
-        GSoC 2027 has been{" "}
-        <a
-          href="https://opensource.googleblog.com/2026/12/collaborate-code-create-gsoc-2027-is-here.html"
-          target="_blank"
-        >
-          <u>announced</u>
-        </a>
-        . Check the program timeline{" "}
-        <a
-          href="https://developers.google.com/open-source/gsoc/timeline"
-          target="_blank"
-        >
-          <u>here</u>
-        </a>
-        .
-      </Message.Header>
-    </Message>
+    <div className="notification-banner" role="status">
+      <div className="notification-content">
+        <span className="notification-icon" aria-hidden="true">
+          <FontAwesomeIcon icon={faBullhorn} />
+        </span>
+        <p className="notification-text">
+          GSoC 2027 has been{" "}
+          <a
+            href="https://opensource.googleblog.com/2026/12/collaborate-code-create-gsoc-2027-is-here.html"
+            target="_blank"
+            rel="noreferrer"
+            className="notification-link"
+          >
+            <span>announced</span>
+            <FontAwesomeIcon
+              icon={faArrowUpRightFromSquare}
+              className="notification-link-icon"
+            />
+          </a>
+          . Check the program timeline{" "}
+          <a
+            href="https://developers.google.com/open-source/gsoc/timeline"
+            target="_blank"
+            rel="noreferrer"
+            className="notification-link"
+          >
+            <span>here</span>
+            <FontAwesomeIcon
+              icon={faArrowUpRightFromSquare}
+              className="notification-link-icon"
+            />
+          </a>
+          .
+        </p>
+      </div>
+    </div>
   )
 }
 

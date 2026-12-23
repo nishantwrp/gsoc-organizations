@@ -9,7 +9,6 @@ import OrgInfo from "../components/org-info"
 import ProjectsGraph from "../components/projects-graph"
 import ProjectsSection from "../components/projects-section"
 import SEO from "../components/seo"
-import { Grid } from "semantic-ui-react"
 import { createOrgChartData } from "../utils/chartData"
 
 const OrganizationPage = ({ pageContext: { organization }, data }) => {
@@ -75,22 +74,59 @@ const OrganizationPage = ({ pageContext: { organization }, data }) => {
     organization.years
   )
 
+  const participationYears = Object.keys(organization.years).sort()
+  const totalProjects = Object.values(organization.years).reduce(
+    (sum, y) => sum + (y?.num_projects || 0),
+    0
+  )
+
   React.useEffect(() => {
-    setTimeout(() => {
-      ;(window.adsbygoogle = window.adsbygoogle || []).push({})
+    const timer = setTimeout(() => {
+      try {
+        ;(window.adsbygoogle = window.adsbygoogle || []).push({})
+      } catch (e) {
+        // Ignore adsense errors in local/blocked environments
+      }
     }, 2000)
+    return () => clearTimeout(timer)
   }, [])
 
   return (
     <Layout>
       <SEO title={organization.name} meta={meta} />
-      <div className="organization-heading-container">{organization.name}</div>
-      <Grid className="organization-content-grid" stackable columns={2}>
-        <Grid.Column>
+
+      <div className="org-page-header">
+        <div className="org-page-header-main">
+          <h1 className="org-page-title">{organization.name}</h1>
+          <div className="org-page-badges">
+            <span className="org-page-category-pill">
+              {organization.category}
+            </span>
+            <span className="org-page-stat-pill">
+              {participationYears.length}{" "}
+              {participationYears.length === 1 ? "year" : "years"} in GSoC
+            </span>
+            {totalProjects > 0 && (
+              <span className="org-page-stat-pill">
+                {totalProjects} completed{" "}
+                {totalProjects === 1 ? "project" : "projects"}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="org-page-overview-grid">
+        <div className="org-page-overview-col">
           <OrgInfo data={organization} />
-        </Grid.Column>
-        <Grid.Column>
-          {!!orgChartData.years.length && <ProjectsGraph data={orgChartData} />}
+        </div>
+        <div className="org-page-overview-col org-page-right-stack">
+          {!!orgChartData.years.length && (
+            <ProjectsGraph
+              data={orgChartData}
+              yearsParticipated={participationYears.length}
+            />
+          )}
           <div className="organization-graph-ad-container">
             <ins
               className="adsbygoogle"
@@ -101,14 +137,20 @@ const OrganizationPage = ({ pageContext: { organization }, data }) => {
               data-full-width-responsive="false"
             ></ins>
           </div>
-        </Grid.Column>
-      </Grid>
+        </div>
+      </div>
+
       {/* TODO(nishantwrp): This is temp fix. Refactor it. */}
       {!!Object.keys(organization.years).filter(y => y != 2027).length && (
-        <>
-          <div className="organization-heading-container">Past Projects</div>
+        <section className="org-page-projects-block">
+          <div className="org-page-section-header">
+            <h2 className="org-page-section-title">Past Projects</h2>
+            <p className="org-page-section-subtitle">
+              Browse accepted GSoC projects by year
+            </p>
+          </div>
           <ProjectsSection data={organization.years} />
-        </>
+        </section>
       )}
     </Layout>
   )
