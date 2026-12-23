@@ -1,11 +1,3 @@
-const breakPoints = {
-  xs: "(max-width: 575px)",
-  sm: "(max-width: 767px)",
-  md: "(max-width: 991px)",
-  l: "(max-width: 1367px)",
-  xl: "(max-width: 1920px)",
-}
-
 module.exports = {
   siteMetadata: {
     title: `GSoC Organizations`,
@@ -33,12 +25,6 @@ module.exports = {
       },
     },
     `gatsby-plugin-offline`,
-    {
-      resolve: "gatsby-plugin-breakpoints",
-      options: {
-        queries: breakPoints,
-      },
-    },
     {
       resolve: `gatsby-plugin-nprogress`,
       options: {

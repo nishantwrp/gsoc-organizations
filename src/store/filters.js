@@ -18,9 +18,29 @@ const updateFiltersInUrl = filters => {
   }
 }
 
+const LOWERCASE_FILTERS = new Set(["technologies", "topics"])
+
 const ensureAllFilters = o => {
   for (const filter of FILTERS) {
-    o[filter] = Array.isArray(o[filter]) ? o[filter] : []
+    if (!Array.isArray(o[filter])) {
+      o[filter] = []
+      continue
+    }
+    const seen = new Set()
+    const normalized = []
+    for (const item of o[filter]) {
+      if (typeof item !== "string") continue
+      const trimmed = item.trim()
+      if (!trimmed) continue
+      const value = LOWERCASE_FILTERS.has(filter)
+        ? trimmed.toLowerCase()
+        : trimmed
+      if (!seen.has(value)) {
+        seen.add(value)
+        normalized.push(value)
+      }
+    }
+    o[filter] = normalized
   }
 }
 

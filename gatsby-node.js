@@ -1,9 +1,14 @@
 const path = require("path")
 const slugify = require("slugify")
-const { compileData } = require("./api/compile-data")
+const {
+  compileData,
+  getFirstTimeShortcutYear,
+  getProgramConfig,
+} = require("./api/compile-data")
 const { appendContentHashToSw } = require("./scripts/sw-content-hash")
 
 const getAllNodesData = organizations => {
+  const programConfig = getProgramConfig()
   const filtersIndexes = {
     years: {},
     technologies: {},
@@ -69,12 +74,28 @@ const getAllNodesData = organizations => {
     }
   }
 
+  const firstTimeYear = getFirstTimeShortcutYear(
+    programConfig,
+    allYears.map(item => Number.parseInt(item.name, 10))
+  )
+  const firstTimeYearKey = String(firstTimeYear)
+  const firstTimeOrgCount = organizations.filter(org => {
+    const orgYears = Object.keys(org.years)
+    return orgYears.length === 1 && orgYears[0] === firstTimeYearKey
+  }).length
+
+  const shortcuts =
+    firstTimeOrgCount > 0
+      ? [{ name: "First-time organizations", frequency: firstTimeOrgCount }]
+      : []
+
   return {
     Filter: {
       years: allYears,
       topics: allTopics,
       categories: allCategories,
       technologies: allTechnologies,
+      shortcuts,
     },
     Organization: organizations,
   }

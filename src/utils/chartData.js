@@ -1,24 +1,34 @@
-export const createOrgChartData = (allYears, orgYearData) => {
-  const years = allYears
-    .sort()
-    .filter(item => item != 2027)
+import { getUnannouncedProjectsYear } from "./programConfig"
+
+export const createOrgChartData = (
+  allYears,
+  orgYearData,
+  unannouncedYear = getUnannouncedProjectsYear()
+) => {
+  const excludedYear =
+    unannouncedYear !== null && unannouncedYear !== undefined
+      ? String(unannouncedYear)
+      : null
+
+  const years = [...allYears]
+    .sort((a, b) => Number(a) - Number(b))
+    .filter(item => excludedYear === null || String(item) !== excludedYear)
     .reduce((yearsToPlot, year) => {
-      if (yearsToPlot.length != 0) {
+      if (yearsToPlot.length !== 0) {
         yearsToPlot.push(year)
         return yearsToPlot
       } else {
-        return Object.keys(orgYearData).includes(year) ? [year] : []
+        return Object.prototype.hasOwnProperty.call(orgYearData, year)
+          ? [year]
+          : []
       }
     }, [])
 
-  const numProjects = []
-  for (const year of years) {
-    if (Object.keys(orgYearData).includes(year)) {
-      numProjects.push(orgYearData[year].num_projects)
-    } else {
-      numProjects.push(0)
-    }
-  }
+  const numProjects = years.map(year =>
+    Object.prototype.hasOwnProperty.call(orgYearData, year)
+      ? orgYearData[year].num_projects
+      : 0
+  )
 
   return {
     years,

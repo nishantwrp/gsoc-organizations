@@ -205,3 +205,9 @@
   font-weight: 600;
   line-height: 1.35;
 }
+
+@media (max-width: 991px) {
+  .org-card-title-row .org-card-external-icon {
+    display: none;
+  }
+}

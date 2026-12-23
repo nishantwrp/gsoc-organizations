@@ -10,8 +10,10 @@ import ProjectsGraph from "../components/projects-graph"
 import ProjectsSection from "../components/projects-section"
 import SEO from "../components/seo"
 import { createOrgChartData } from "../utils/chartData"
+import { getUnannouncedProjectsYear } from "../utils/programConfig"
 
 const OrganizationPage = ({ pageContext: { organization }, data }) => {
+  const unannouncedYear = getUnannouncedProjectsYear()
   const metaTitle = `${organization.name} | ${data.site.siteMetadata.title}`
   const metaDescription = `View and analyse the years of participation, technologies, number of projects, etc of ${organization.name} in Google Summer of Code.`
   const meta = [
@@ -71,7 +73,8 @@ const OrganizationPage = ({ pageContext: { organization }, data }) => {
 
   const orgChartData = createOrgChartData(
     data.filter.years.map(item => item.name),
-    organization.years
+    organization.years,
+    unannouncedYear
   )
 
   const participationYears = Object.keys(organization.years).sort()
@@ -140,8 +143,9 @@ const OrganizationPage = ({ pageContext: { organization }, data }) => {
         </div>
       </div>
 
-      {/* TODO(nishantwrp): This is temp fix. Refactor it. */}
-      {!!Object.keys(organization.years).filter(y => y != 2027).length && (
+      {!!Object.keys(organization.years).filter(
+        y => unannouncedYear === null || y !== String(unannouncedYear)
+      ).length && (
         <section className="org-page-projects-block">
           <div className="org-page-section-header">
             <h2 className="org-page-section-title">Past Projects</h2>
@@ -149,7 +153,10 @@ const OrganizationPage = ({ pageContext: { organization }, data }) => {
               Browse accepted GSoC projects by year
             </p>
           </div>
-          <ProjectsSection data={organization.years} />
+          <ProjectsSection
+            data={organization.years}
+            unannouncedYear={unannouncedYear}
+          />
         </section>
       )}
     </Layout>

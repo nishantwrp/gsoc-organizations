@@ -44,10 +44,15 @@ class FilterTemplate extends React.Component {
   }
 
   getFuseSearch() {
-    return new Fuse(this.getAllOptions(), {
-      threshold: 0.3,
-      keys: ["name"],
-    })
+    const options = this.getAllOptions()
+    if (this._fuseChoices !== options || !this._fuseInstance) {
+      this._fuseChoices = options
+      this._fuseInstance = new Fuse(options, {
+        threshold: 0.3,
+        keys: ["name"],
+      })
+    }
+    return this._fuseInstance
   }
 
   handleSearchQuery(e, input) {

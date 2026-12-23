@@ -35,7 +35,7 @@ const Sidebar = ({ showFilters, isOpen, onClose }) => {
   )
 
   const {
-    filter: { topics, technologies, years, categories },
+    filter: { topics, technologies, years, categories, shortcuts },
   } = useStaticQuery(graphql`
     {
       filter {
@@ -52,6 +52,10 @@ const Sidebar = ({ showFilters, isOpen, onClose }) => {
           frequency
         }
         categories {
+          name
+          frequency
+        }
+        shortcuts {
           name
           frequency
         }
@@ -123,11 +127,13 @@ const Sidebar = ({ showFilters, isOpen, onClose }) => {
               </button>
             </div>
             <div className="sidebar-content-filters">
-              <Filter
-                name="shortcuts"
-                choices={[{ name: "First-time organizations", frequency: 16 }]}
-                sortBy="frequency"
-              />
+              {shortcuts.length > 0 && (
+                <Filter
+                  name="shortcuts"
+                  choices={shortcuts}
+                  sortBy="frequency"
+                />
+              )}
               <Filter name="years" choices={years} sortBy="name" order="desc" />
               <Filter name="categories" choices={categories} sortBy="name" />
               <Filter

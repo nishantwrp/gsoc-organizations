@@ -9,7 +9,6 @@ import {
   faBars,
 } from "@fortawesome/free-solid-svg-icons"
 
-import "semantic-ui-css/semantic.css"
 import "./layout.css"
 
 import Sidebar from "../components/sidebar"

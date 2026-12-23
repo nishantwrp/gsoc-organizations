@@ -9,14 +9,23 @@ import {
 import "./projects-section.css"
 
 import ProjectCard from "./project-card"
+import { getUnannouncedProjectsYear } from "../utils/programConfig"
 
-const ProjectsSection = ({ data }) => {
+const ProjectsSection = ({
+  data,
+  unannouncedYear = getUnannouncedProjectsYear(),
+}) => {
+  const excludedYear =
+    unannouncedYear !== null && unannouncedYear !== undefined
+      ? String(unannouncedYear)
+      : null
+
   const yearEntries = useMemo(
     () =>
       Object.entries(data)
-        .filter(([year]) => year != 2027)
+        .filter(([year]) => excludedYear === null || year !== excludedYear)
         .sort(([a], [b]) => Number(b) - Number(a)),
-    [data]
+    [data, excludedYear]
   )
 
   const [selectedYear, setSelectedYear] = useState(
