@@ -11,10 +11,18 @@ import {
   faXmark,
   faRotateLeft,
   faArrowLeft,
+  faChartColumn,
+  faCode,
+  faCalendarDays,
+  faFolderOpen,
+  faTags,
+  faSeedling,
 } from "@fortawesome/free-solid-svg-icons"
 import type { FilterCatalog } from "@/types/organization"
 import { useOptionalExploreState } from "@/context/explore-state"
 import { useTheme } from "@/context/theme"
+import { getProgramConfig } from "@/lib/program-config"
+import { getYearPath } from "@/lib/slug"
 import { FilterSection } from "./filters/filter"
 import Logo from "./logo"
 
@@ -36,6 +44,46 @@ function SidebarComponent({
   const { theme } = useTheme()
   const exploreState = useOptionalExploreState()
   const activeFilterCount = exploreState?.activeFilterCount ?? 0
+  const latestYear =
+    filterCatalog?.years?.[0]?.name ?? String(getProgramConfig().currentYear)
+
+  const exploreLinks = [
+    {
+      href: getYearPath(latestYear),
+      label: `GSoC ${latestYear} Orgs`,
+      icon: faCalendarDays,
+    },
+    {
+      href: "/first-time-organizations/",
+      label: "First-Time Orgs",
+      icon: faSeedling,
+    },
+    {
+      href: "/stats/",
+      label: "Program Statistics",
+      icon: faChartColumn,
+    },
+    {
+      href: "/technologies/",
+      label: "By Technology",
+      icon: faCode,
+    },
+    {
+      href: "/categories/",
+      label: "By Category",
+      icon: faFolderOpen,
+    },
+    {
+      href: "/topics/",
+      label: "By Topic",
+      icon: faTags,
+    },
+    {
+      href: "/years/",
+      label: "All Years",
+      icon: faCalendarDays,
+    },
+  ]
 
   const brandContent = (
     <div className="sidebar-brand">
@@ -127,6 +175,39 @@ function SidebarComponent({
                 sortBy="frequency"
               />
             </div>
+            <nav
+              className="sidebar-quick-hubs"
+              aria-label="Browse hubs and statistics"
+            >
+              <Link
+                href="/stats/"
+                className="sidebar-quick-hub-pill"
+                onClick={onClose}
+              >
+                Stats
+              </Link>
+              <Link
+                href="/technologies/"
+                className="sidebar-quick-hub-pill"
+                onClick={onClose}
+              >
+                Tech
+              </Link>
+              <Link
+                href="/years/"
+                className="sidebar-quick-hub-pill"
+                onClick={onClose}
+              >
+                Years
+              </Link>
+              <Link
+                href="/first-time-organizations/"
+                className="sidebar-quick-hub-pill"
+                onClick={onClose}
+              >
+                New Orgs
+              </Link>
+            </nav>
           </div>
         ) : (
           <div className="sidebar-org-nav">
@@ -134,6 +215,29 @@ function SidebarComponent({
               <FontAwesomeIcon icon={faArrowLeft} />
               <span>Browse all organizations</span>
             </Link>
+
+            <nav className="sidebar-explore-nav" aria-label="Explore directory">
+              <p className="sidebar-explore-heading">Explore</p>
+              <ul className="sidebar-explore-list">
+                {exploreLinks.map(item => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="sidebar-explore-link"
+                      onClick={onClose}
+                    >
+                      <FontAwesomeIcon
+                        icon={item.icon}
+                        className="sidebar-explore-icon"
+                        aria-hidden="true"
+                      />
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
             <div className="sidebar-about-card">
               <p className="sidebar-about-title">About this directory</p>
               <p className="sidebar-about-text">
