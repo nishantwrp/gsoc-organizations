@@ -1,20 +1,13 @@
-import React, { useState, memo } from "react"
+import React, { memo } from "react"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import {
   faBullhorn,
   faArrowUpRightFromSquare,
-  faXmark,
 } from "@fortawesome/free-solid-svg-icons"
 
 import "./notification.css"
 
 const Notification = () => {
-  const [dismissed, setDismissed] = useState(false)
-
-  if (dismissed) {
-    return null
-  }
-
   return (
     <div className="notification-banner" role="status">
       <div className="notification-content">
@@ -38,14 +31,6 @@ const Notification = () => {
           .
         </p>
       </div>
-      <button
-        type="button"
-        className="notification-dismiss"
-        onClick={() => setDismissed(true)}
-        aria-label="Dismiss announcement"
-      >
-        <FontAwesomeIcon icon={faXmark} />
-      </button>
     </div>
   )
 }
