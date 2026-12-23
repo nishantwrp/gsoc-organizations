@@ -6,6 +6,16 @@
   overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
+  isolation: isolate;
+}
+
+[data-theme="dark"] .org-logo-stage--adaptive {
+  background-color: var(--bg-logo-stage) !important;
+}
+
+[data-theme="dark"] .org-logo-stage--adaptive .org-logo-img {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
 }
 
 .org-logo-stage--loading::before {
