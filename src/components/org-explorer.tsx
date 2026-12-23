@@ -58,7 +58,7 @@ function OrgExplorerContent({
   firstTimeYear,
   config,
 }: OrgExplorerProps) {
-  const { search, filters, setSearch, removeFilter, clearFilters } =
+  const { search, filters, setSearch, removeFilter, resetAll } =
     useExploreState()
   const [sortBy, setSortBy] = useState<SortOption>("default")
 
@@ -169,11 +169,8 @@ function OrgExplorerContent({
   )
 
   const handleResetAll = useCallback(() => {
-    clearFilters()
-    if (search) {
-      setSearch("")
-    }
-  }, [clearFilters, search, setSearch])
+    resetAll()
+  }, [resetAll])
 
   const isFiltered = activeChips.length > 0
 
