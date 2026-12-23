@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     url: `${programConfig.site.siteUrl}/`,
     images: [
       {
-        url: `${programConfig.site.siteUrl}/images/logo.png`,
+        url: `${programConfig.site.siteUrl}/images/screenshot.png`,
         alt: programConfig.site.title,
       },
     ],
@@ -79,7 +79,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: programConfig.site.title,
     description: programConfig.site.description,
-    images: [`${programConfig.site.siteUrl}/images/logo.png`],
+    images: [`${programConfig.site.siteUrl}/images/screenshot.png`],
   },
 }
 

@@ -8,8 +8,14 @@ import "@/pages/404.css"
 
 import Logo from "@/components/logo"
 
+import { getProgramConfig } from "@/lib/program-config"
+
+const programConfig = getProgramConfig()
+
 export const metadata: Metadata = {
-  title: "404 - Not found",
+  title: {
+    absolute: `404 - Not found | ${programConfig.site.title}`,
+  },
 }
 
 export default function NotFoundPage() {

@@ -12,7 +12,9 @@ import { OrgExplorer } from "@/components/org-explorer"
 export function generateMetadata(): Metadata {
   const config = getProgramConfig()
   return {
-    title: "Home",
+    title: {
+      absolute: `Home | ${config.site.title}`,
+    },
     alternates: {
       canonical: `${config.site.siteUrl}/`,
     },
