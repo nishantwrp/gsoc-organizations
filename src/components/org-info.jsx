@@ -16,6 +16,10 @@ import { faXTwitter } from "@fortawesome/free-brands-svg-icons"
 
 import "./org-info.css"
 import OrgLogo from "./org-logo"
+import {
+  getProgramConfig,
+  isParticipatingUnannounced,
+} from "../utils/programConfig"
 
 const buildFilterUrl = (filterKey, value) => {
   const payload = { [filterKey]: [value] }
@@ -23,8 +27,10 @@ const buildFilterUrl = (filterKey, value) => {
 }
 
 const OrgInfo = ({ data }) => {
+  const config = getProgramConfig()
+  const currentYearKey = String(config.currentYear)
   const yearKeys = Object.keys(data.years).sort().reverse()
-  const isParticipatingIn2027 = "2027" in data.years
+  const showParticipatingBanner = isParticipatingUnannounced(data.years, config)
 
   const socialLinks = [
     data.twitter_url && {
@@ -70,7 +76,7 @@ const OrgInfo = ({ data }) => {
       />
 
       <div className="org-info-body">
-        {!isParticipatingIn2027 && !!data.guide_url && (
+        {!showParticipatingBanner && !!data.guide_url && (
           <div className="org-info-callout">
             <FontAwesomeIcon
               icon={faLightbulb}
@@ -92,7 +98,7 @@ const OrgInfo = ({ data }) => {
           </div>
         )}
 
-        {isParticipatingIn2027 && (
+        {showParticipatingBanner && (
           <div className="org-info-callout">
             <FontAwesomeIcon
               icon={faLightbulb}
@@ -102,22 +108,28 @@ const OrgInfo = ({ data }) => {
             <span>
               {data.name} is participating in{" "}
               <OutboundLink
-                href={data.years["2027"].projects_url}
+                href={data.years[currentYearKey].projects_url}
                 rel="noreferrer"
                 target="_blank"
                 className="org-info-callout-link"
               >
-                GSoC 2027
+                GSoC {config.currentYear}
               </OutboundLink>
-              . View the{" "}
-              <OutboundLink
-                href={data.ideas_url}
-                rel="noreferrer"
-                target="_blank"
-                className="org-info-callout-link"
-              >
-                ideas list
-              </OutboundLink>
+              .
+              {!!data.ideas_url && (
+                <>
+                  {" "}
+                  View the{" "}
+                  <OutboundLink
+                    href={data.ideas_url}
+                    rel="noreferrer"
+                    target="_blank"
+                    className="org-info-callout-link"
+                  >
+                    ideas list
+                  </OutboundLink>
+                </>
+              )}
               {!!data.guide_url && (
                 <>
                   {" "}

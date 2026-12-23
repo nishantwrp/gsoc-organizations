@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useState, useCallback } from "react"
-import Fuse from "fuse.js"
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react"
 import { graphql } from "gatsby"
 import { useLocation } from "@reach/router"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
@@ -27,6 +26,14 @@ import {
 import { getSearchParam } from "../utils/searchParams"
 import { EventBus } from "../utils/events"
 import { urlChanged } from "../store/actions"
+import { getFirstTimeShortcutYear } from "../utils/programConfig"
+import {
+  createOrgFuseIndex,
+  getFilteredOrganizations,
+} from "../utils/filterOrgs"
+
+const INITIAL_BATCH_SIZE = 48
+const BATCH_INCREMENT = 48
 
 const FILTER_LABELS = {
   shortcuts: "Shortcut",
@@ -66,146 +73,72 @@ const getOrganizations = data => {
   })
 }
 
-const getFuseSearch = organizations => {
-  const options = {
-    threshold: 0.3,
-    keys: ["name"],
-  }
-
-  return new Fuse(organizations, options)
-}
-
-const getFilteredOrganizations = (
-  organizations,
-  searchQuery,
-  filters,
-  sortBy
-) => {
-  let filteredOrganizations = organizations
-
-  if (searchQuery !== "") {
-    const fuse = getFuseSearch(organizations)
-    filteredOrganizations = fuse.search(searchQuery).map(res => res.item)
-  }
-
-  // NOTE: YEARS - intersection, REST - union.
-  const { years, categories, technologies, topics, shortcuts } = filters
-
-  if (years.length > 0) {
-    let newFilteredOrganizations = []
-    for (const organization of filteredOrganizations) {
-      let matches = 0
-      for (const year of years) {
-        if (Object.keys(organization.years).includes(year)) {
-          matches++
-        }
-      }
-      if (matches === years.length) {
-        newFilteredOrganizations.push(organization)
-      }
-    }
-    filteredOrganizations = newFilteredOrganizations
-  }
-
-  if (categories.length > 0) {
-    let newFilteredOrganizations = []
-    for (const organization of filteredOrganizations) {
-      for (const category of categories) {
-        if (organization.category === category) {
-          newFilteredOrganizations.push(organization)
-          break
-        }
-      }
-    }
-    filteredOrganizations = newFilteredOrganizations
-  }
-
-  if (technologies.length > 0) {
-    let newFilteredOrganizations = []
-    for (const organization of filteredOrganizations) {
-      for (const technology of technologies) {
-        if (organization.technologies.includes(technology)) {
-          newFilteredOrganizations.push(organization)
-          break
-        }
-      }
-    }
-    filteredOrganizations = newFilteredOrganizations
-  }
-
-  if (topics.length > 0) {
-    let newFilteredOrganizations = []
-    for (const organization of filteredOrganizations) {
-      for (const topic of topics) {
-        if (organization.topics.includes(topic)) {
-          newFilteredOrganizations.push(organization)
-          break
-        }
-      }
-    }
-    filteredOrganizations = newFilteredOrganizations
-  }
-
-  if (shortcuts.length > 0) {
-    // There is only one shortcut. Directly implement it. Need to refactor this.
-    let newFilteredOrganizations = []
-    for (const organization of filteredOrganizations) {
-      const orgYears = Object.keys(organization.years)
-      if (orgYears.length == 1 && orgYears[0] == 2026) {
-        newFilteredOrganizations.push(organization)
-      }
-    }
-    filteredOrganizations = newFilteredOrganizations
-  }
-
-  if (sortBy === "name-asc") {
-    return [...filteredOrganizations].sort((a, b) =>
-      a.name.localeCompare(b.name)
-    )
-  }
-
-  if (sortBy === "years-desc") {
-    return [...filteredOrganizations].sort(
-      (a, b) =>
-        b._yearsCount - a._yearsCount ||
-        b._totalProjects - a._totalProjects ||
-        a.name.localeCompare(b.name)
-    )
-  }
-
-  if (sortBy === "projects-desc") {
-    return [...filteredOrganizations].sort(
-      (a, b) =>
-        b._totalProjects - a._totalProjects ||
-        b._yearsCount - a._yearsCount ||
-        a.name.localeCompare(b.name)
-    )
-  }
-
-  if (sortBy === "recent") {
-    return [...filteredOrganizations].sort(
-      (a, b) =>
-        b._latestYear - a._latestYear ||
-        b._totalProjects - a._totalProjects ||
-        a.name.localeCompare(b.name)
-    )
-  }
-
-  return filteredOrganizations
-}
-
 const IndexPage = ({ data }) => {
   const dispatch = useAppDispatch()
   const searchQuery = useAppSelector(getSearch)
   const filters = useAppSelector(getFilters)
   const location = useLocation()
   const [sortBy, setSortBy] = useState("default")
+  const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH_SIZE)
+  const loadMoreRef = useRef(null)
 
   const allOrganizations = useMemo(() => getOrganizations(data), [data])
+  const fuseIndex = useMemo(
+    () => createOrgFuseIndex(allOrganizations),
+    [allOrganizations]
+  )
+  const firstTimeYear = useMemo(() => {
+    const allYearsSet = new Set()
+    for (const org of allOrganizations) {
+      for (const year of Object.keys(org.years)) {
+        allYearsSet.add(Number.parseInt(year, 10))
+      }
+    }
+    return getFirstTimeShortcutYear(Array.from(allYearsSet))
+  }, [allOrganizations])
+
   const filteredOrganizations = useMemo(
     () =>
-      getFilteredOrganizations(allOrganizations, searchQuery, filters, sortBy),
-    [allOrganizations, searchQuery, filters, sortBy]
+      getFilteredOrganizations(allOrganizations, searchQuery, filters, sortBy, {
+        fuse: fuseIndex,
+        firstTimeYear,
+      }),
+    [allOrganizations, searchQuery, filters, sortBy, fuseIndex, firstTimeYear]
+  )
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_BATCH_SIZE)
+  }, [searchQuery, filters, sortBy])
+
+  const hasMore = visibleCount < filteredOrganizations.length
+
+  useEffect(() => {
+    if (!hasMore || typeof IntersectionObserver === "undefined") {
+      return undefined
+    }
+    const sentinel = loadMoreRef.current
+    if (!sentinel) {
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          setVisibleCount(prev =>
+            Math.min(prev + BATCH_INCREMENT, filteredOrganizations.length)
+          )
+        }
+      },
+      { rootMargin: "500px" }
+    )
+
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [hasMore, filteredOrganizations.length])
+
+  const visibleOrganizations = useMemo(
+    () => filteredOrganizations.slice(0, visibleCount),
+    [filteredOrganizations, visibleCount]
   )
 
   const activeChips = useMemo(() => {
@@ -410,11 +343,37 @@ const IndexPage = ({ data }) => {
       )}
 
       {filteredOrganizations.length > 0 ? (
-        <div className="index-org-cards-grid">
-          {filteredOrganizations.map((org, idx) => (
-            <OrgCard key={org.name} data={org} priority={idx < 12} />
-          ))}
-        </div>
+        <>
+          <div className="index-org-cards-grid">
+            {visibleOrganizations.map((org, idx) => (
+              <OrgCard
+                key={org.name}
+                data={org}
+                priority={idx < 12}
+                firstTimeYear={firstTimeYear}
+              />
+            ))}
+          </div>
+          {hasMore && (
+            <div ref={loadMoreRef} className="index-load-more-wrap">
+              <button
+                type="button"
+                className="index-load-more-btn"
+                onClick={() =>
+                  setVisibleCount(prev =>
+                    Math.min(
+                      prev + BATCH_INCREMENT,
+                      filteredOrganizations.length
+                    )
+                  )
+                }
+              >
+                Load more ({filteredOrganizations.length - visibleCount}{" "}
+                remaining)
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="index-empty-state">
           <div className="index-empty-icon" aria-hidden="true">

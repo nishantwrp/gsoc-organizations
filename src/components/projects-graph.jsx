@@ -1,10 +1,19 @@
 import React, { useMemo } from "react"
 import PropTypes from "prop-types"
-import "chart.js/auto"
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+} from "chart.js"
 import { Bar } from "react-chartjs-2"
 
 import "./projects-graph.css"
 import { useTheme } from "../context/theme"
+
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip)
 
 const ProjectsGraph = ({ data: { years, numProjects }, yearsParticipated }) => {
   const { theme } = useTheme()

@@ -6,8 +6,19 @@ import {
 } from "@fortawesome/free-solid-svg-icons"
 
 import "./notification.css"
+import { getProgramConfig } from "../utils/programConfig"
 
 const Notification = () => {
+  const { notification } = getProgramConfig()
+
+  if (
+    !notification?.enabled ||
+    !Array.isArray(notification.segments) ||
+    notification.segments.length === 0
+  ) {
+    return null
+  }
+
   return (
     <div className="notification-banner" role="status">
       <div className="notification-content">
@@ -15,33 +26,25 @@ const Notification = () => {
           <FontAwesomeIcon icon={faBullhorn} />
         </span>
         <p className="notification-text">
-          GSoC 2027 has been{" "}
-          <a
-            href="https://opensource.googleblog.com/2026/12/collaborate-code-create-gsoc-2027-is-here.html"
-            target="_blank"
-            rel="noreferrer"
-            className="notification-link"
-          >
-            <span>announced</span>
-            <FontAwesomeIcon
-              icon={faArrowUpRightFromSquare}
-              className="notification-link-icon"
-            />
-          </a>
-          . Check the program timeline{" "}
-          <a
-            href="https://developers.google.com/open-source/gsoc/timeline"
-            target="_blank"
-            rel="noreferrer"
-            className="notification-link"
-          >
-            <span>here</span>
-            <FontAwesomeIcon
-              icon={faArrowUpRightFromSquare}
-              className="notification-link-icon"
-            />
-          </a>
-          .
+          {notification.segments.map((segment, index) =>
+            segment.href ? (
+              <a
+                key={`${segment.href}-${index}`}
+                href={segment.href}
+                target="_blank"
+                rel="noreferrer"
+                className="notification-link"
+              >
+                <span>{segment.text}</span>
+                <FontAwesomeIcon
+                  icon={faArrowUpRightFromSquare}
+                  className="notification-link-icon"
+                />
+              </a>
+            ) : (
+              <React.Fragment key={index}>{segment.text}</React.Fragment>
+            )
+          )}
         </p>
       </div>
     </div>
