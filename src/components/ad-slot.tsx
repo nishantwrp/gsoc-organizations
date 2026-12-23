@@ -15,20 +15,32 @@ interface AdSlotProps {
 }
 
 export function AdSlot({ adClient, adSlot, className = "" }: AdSlotProps) {
-  const pushedRef = useRef(false)
+  const insRef = useRef<HTMLModElement | null>(null)
+  const pushedSlotRef = useRef<string | null>(null)
 
   useEffect(() => {
-    if (pushedRef.current || !adClient || !adSlot) {
+    if (!adClient || !adSlot) {
       return
     }
-    pushedRef.current = true
+
+    const slotKey = `${adClient}:${adSlot}`
     const timer = setTimeout(() => {
+      const insElement = insRef.current
+      if (
+        pushedSlotRef.current === slotKey ||
+        !insElement ||
+        insElement.getAttribute("data-adsbygoogle-status")
+      ) {
+        return
+      }
+      pushedSlotRef.current = slotKey
       try {
         ;(window.adsbygoogle = window.adsbygoogle || []).push({})
       } catch {
         // Ignore adsense errors in local/blocked environments
       }
-    }, 1500)
+    }, 300)
+
     return () => clearTimeout(timer)
   }, [adClient, adSlot])
 
@@ -39,6 +51,8 @@ export function AdSlot({ adClient, adSlot, className = "" }: AdSlotProps) {
   return (
     <div className={className}>
       <ins
+        ref={insRef}
+        key={`${adClient}:${adSlot}`}
         className="adsbygoogle"
         style={{ display: "block" }}
         data-ad-client={adClient}

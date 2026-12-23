@@ -70,13 +70,13 @@
 }
 
 .organization-graph-ad-container {
+  width: 100%;
   border-radius: var(--radius-md);
   overflow: hidden;
   color-scheme: light;
 }
 
-.organization-graph-ad-container ins.adsbygoogle[data-ad-status="unfilled"],
-.organization-graph-ad-container ins.adsbygoogle:empty {
+.organization-graph-ad-container ins.adsbygoogle[data-ad-status="unfilled"] {
   display: none !important;
 }
 

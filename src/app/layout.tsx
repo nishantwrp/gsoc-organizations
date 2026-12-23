@@ -131,6 +131,13 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: PRE_PAINT_INIT_SCRIPT }} />
+        {adClientId && (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClientId}`}
+            crossOrigin="anonymous"
+          />
+        )}
         <link
           rel="preconnect"
           href="https://summerofcode.withgoogle.com"
@@ -162,14 +169,6 @@ gtag('js', new Date());
 gtag('config', '${gtagId}');`}
             </Script>
           </>
-        )}
-
-        {adClientId && (
-          <Script
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClientId}`}
-            crossOrigin="anonymous"
-            strategy="lazyOnload"
-          />
         )}
       </body>
     </html>

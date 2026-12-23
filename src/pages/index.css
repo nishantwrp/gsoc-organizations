@@ -254,12 +254,12 @@ html[data-hydrating-filtered="true"] .index-result-pill {
 }
 
 .index-ad-slot {
+  width: 100%;
   margin-top: 24px;
   color-scheme: light;
 }
 
-.index-ad-slot ins.adsbygoogle[data-ad-status="unfilled"],
-.index-ad-slot ins.adsbygoogle:empty {
+.index-ad-slot ins.adsbygoogle[data-ad-status="unfilled"] {
   display: none !important;
 }
 
