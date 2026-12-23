@@ -18,6 +18,28 @@ const resolveRepoPath = (...segments) => {
 const DEFAULT_DATA_DIR = resolveRepoPath("api", "data")
 const PROGRAM_CONFIG_PATH = resolveRepoPath("config", "program.json")
 
+const PROGRAM_STAGES = Object.freeze([
+  "programAnnounced",
+  "orgsAnnounced",
+  "projectsAnnounced",
+  "programFinished",
+])
+
+const isValidProgramStage = stage => PROGRAM_STAGES.includes(stage)
+
+const getUnannouncedProjectsYear = config => {
+  return config.programStage === "orgsAnnounced" ? config.currentYear : null
+}
+
+const getFirstTimeShortcutYear = (config, availableYears) => {
+  if (availableYears.includes(config.currentYear)) {
+    return config.currentYear
+  }
+  return availableYears.length > 0
+    ? Math.max(...availableYears)
+    : config.currentYear
+}
+
 const getProgramConfig = () => {
   return JSON.parse(fs.readFileSync(PROGRAM_CONFIG_PATH, "utf8"))
 }
@@ -293,6 +315,10 @@ const compileData = (options = {}) => {
 }
 
 module.exports = {
+  PROGRAM_STAGES,
+  isValidProgramStage,
+  getUnannouncedProjectsYear,
+  getFirstTimeShortcutYear,
   compileData,
   discoverYears,
   getProgramConfig,

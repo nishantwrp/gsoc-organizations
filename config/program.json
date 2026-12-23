@@ -1,6 +1,6 @@
 {
-  "currentYear": 2026,
-  "projectsAnnounced": true,
+  "currentYear": 2027,
+  "programStage": "programAnnounced",
   "freshnessWindowYears": 3,
   "site": {
     "title": "GSoC Organizations",
