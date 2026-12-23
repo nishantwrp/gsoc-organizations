@@ -2,6 +2,7 @@ import React from "react"
 import type { Metadata, Viewport } from "next"
 import { Inter, Plus_Jakarta_Sans } from "next/font/google"
 import Script from "next/script"
+import NextTopLoader from "nextjs-toploader"
 import { config as faConfig } from "@fortawesome/fontawesome-svg-core"
 import "@fortawesome/fontawesome-svg-core/styles.css"
 
@@ -137,6 +138,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <NextTopLoader color="#db6400" showSpinner={false} />
         <ThemeProvider>
           {children}
           <PwaUpdatePopup />

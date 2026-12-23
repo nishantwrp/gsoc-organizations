@@ -2,18 +2,19 @@
 
 import React, { memo } from "react"
 import Link from "next/link"
+import GitHubButton from "react-github-btn"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faGithub, faXTwitter } from "@fortawesome/free-brands-svg-icons"
+import { faXTwitter } from "@fortawesome/free-brands-svg-icons"
 import {
   faDatabase,
   faHeart,
   faXmark,
   faRotateLeft,
   faArrowLeft,
-  faStar,
 } from "@fortawesome/free-solid-svg-icons"
 import type { FilterCatalog } from "@/types/organization"
 import { useOptionalExploreState } from "@/context/explore-state"
+import { useTheme } from "@/context/theme"
 import { FilterSection } from "./filters/filter"
 import Logo from "./logo"
 
@@ -32,6 +33,7 @@ function SidebarComponent({
   isOpen = false,
   onClose,
 }: SidebarProps) {
+  const { theme } = useTheme()
   const exploreState = useOptionalExploreState()
   const activeFilterCount = exploreState?.activeFilterCount ?? 0
 
@@ -144,21 +146,19 @@ function SidebarComponent({
 
         <div className="sidebar-footer">
           <div className="sidebar-footer-actions">
-            <a
-              href="https://github.com/nishantwrp/gsoc-organizations"
-              target="_blank"
-              rel="noreferrer"
-              className="sidebar-icon-btn"
-              title="Star nishantwrp/gsoc-organizations on GitHub"
-            >
-              <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
-              <FontAwesomeIcon
-                icon={faStar}
-                style={{ color: "var(--accent-warm)", fontSize: "11px" }}
-                aria-hidden="true"
-              />
-              <span>Star</span>
-            </a>
+            <div className="sidebar-gh-star">
+              <GitHubButton
+                key={theme}
+                data-color-scheme={theme === "dark" ? "dark" : "light"}
+                data-size="large"
+                href="https://github.com/nishantwrp/gsoc-organizations"
+                data-icon="octicon-star"
+                data-show-count="true"
+                aria-label="Star nishantwrp/gsoc-organizations on GitHub"
+              >
+                Star
+              </GitHubButton>
+            </div>
             <div className="sidebar-footer-links">
               <a
                 href="https://api.gsocorganizations.dev/"
