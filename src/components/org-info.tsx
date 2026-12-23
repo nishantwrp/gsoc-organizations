@@ -9,11 +9,19 @@ import {
   faBookOpen,
   faArrowUpRightFromSquare,
   faLightbulb,
+  faCodePullRequest,
+  faSeedling,
 } from "@fortawesome/free-solid-svg-icons"
-import { faXTwitter } from "@fortawesome/free-brands-svg-icons"
+import { faGithub, faXTwitter } from "@fortawesome/free-brands-svg-icons"
 import type { Organization, ProgramConfig } from "@/types/organization"
 import { isParticipatingUnannounced } from "@/lib/program-config"
+import { getCategoryPath, getTechnologyPath, getTopicPath } from "@/lib/slug"
 import { buildFilterUrl } from "@/lib/url-state"
+import {
+  getGitHubOrgUrl,
+  getOrgExtra,
+  getUnclaimedGfiUrl,
+} from "@/data/org-extras"
 import OrgLogo from "./org-logo"
 
 import "./org-info.css"
@@ -21,12 +29,22 @@ import "./org-info.css"
 interface OrgInfoProps {
   data: Organization
   config: ProgramConfig
+  qualifiedTechnologies?: Set<string>
+  qualifiedTopics?: Set<string>
 }
 
-export function OrgInfo({ data, config }: OrgInfoProps) {
+export function OrgInfo({
+  data,
+  config,
+  qualifiedTechnologies,
+  qualifiedTopics,
+}: OrgInfoProps) {
   const currentYearKey = String(config.currentYear)
   const yearKeys = Object.keys(data.years).sort().reverse()
   const showParticipatingBanner = isParticipatingUnannounced(data.years, config)
+  const extra = getOrgExtra(data.name)
+  const githubUrl = extra ? getGitHubOrgUrl(extra.github) : null
+  const gfiUrl = extra ? getUnclaimedGfiUrl(extra.github, extra.gfiLabel) : null
 
   const socialLinks = [
     data.twitter_url && {
@@ -152,21 +170,72 @@ export function OrgInfo({ data, config }: OrgInfoProps) {
 
         <p className="org-info-description">{data.description}</p>
 
-        <div className="org-info-actions">
-          <a
-            href={data.url}
-            rel="noreferrer"
-            target="_blank"
-            className="org-info-primary-btn"
-          >
-            <FontAwesomeIcon icon={faGlobe} aria-hidden="true" />
-            <span>Visit Website</span>
+        {extra?.beginnerNote && (
+          <div className="org-info-newcomer-box">
             <FontAwesomeIcon
-              icon={faArrowUpRightFromSquare}
-              className="org-info-btn-ext"
+              icon={faSeedling}
+              className="org-info-newcomer-icon"
               aria-hidden="true"
             />
-          </a>
+            <div className="org-info-newcomer-copy">
+              <strong className="org-info-newcomer-heading">
+                First-time contributor tip:
+              </strong>{" "}
+              <span>{extra.beginnerNote}</span>{" "}
+              <Link href="/contribute/" className="org-info-newcomer-link">
+                Read the First-Contribution Playbook →
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <div className="org-info-actions">
+          <div className="org-info-primary-row">
+            <a
+              href={data.url}
+              rel="noreferrer"
+              target="_blank"
+              className="org-info-primary-btn"
+            >
+              <FontAwesomeIcon icon={faGlobe} aria-hidden="true" />
+              <span>Visit Website</span>
+              <FontAwesomeIcon
+                icon={faArrowUpRightFromSquare}
+                className="org-info-btn-ext"
+                aria-hidden="true"
+              />
+            </a>
+
+            {gfiUrl && (
+              <a
+                href={gfiUrl}
+                rel="noreferrer"
+                target="_blank"
+                className="org-info-gfi-btn"
+                title={`Search open, unassigned '${extra?.gfiLabel || "good first issue"}' issues with no linked PR`}
+              >
+                <FontAwesomeIcon icon={faCodePullRequest} aria-hidden="true" />
+                <span>Free Good First Issues</span>
+                <FontAwesomeIcon
+                  icon={faArrowUpRightFromSquare}
+                  className="org-info-btn-ext"
+                  aria-hidden="true"
+                />
+              </a>
+            )}
+
+            {githubUrl && (
+              <a
+                href={githubUrl}
+                rel="noreferrer"
+                target="_blank"
+                className="org-info-github-btn"
+              >
+                <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
+                <span>GitHub</span>
+              </a>
+            )}
+          </div>
 
           {socialLinks.length > 0 && (
             <div className="org-info-social-row">
@@ -188,11 +257,29 @@ export function OrgInfo({ data, config }: OrgInfoProps) {
         </div>
 
         <div className="org-info-meta-sections">
+          {extra && extra.programs.length > 0 && (
+            <div className="org-info-meta-group">
+              <h2 className="org-info-meta-label">Also Participates In</h2>
+              <div className="org-info-pill-list">
+                {extra.programs.map(programName => (
+                  <Link
+                    key={programName}
+                    href="/programs/"
+                    className="org-info-pill org-info-pill--program"
+                    title={`Explore ${programName} in Open Source Programs`}
+                  >
+                    {programName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="org-info-meta-group">
             <h2 className="org-info-meta-label">Category</h2>
             <div className="org-info-pill-list">
               <Link
-                href={buildFilterUrl("categories", data.category)}
+                href={getCategoryPath(data.category)}
                 className="org-info-pill org-info-pill--category"
                 title={`Browse organizations in ${data.category}`}
               >
@@ -233,16 +320,21 @@ export function OrgInfo({ data, config }: OrgInfoProps) {
             <div className="org-info-meta-group">
               <h2 className="org-info-meta-label">Technologies</h2>
               <div className="org-info-pill-list">
-                {data.technologies.map(tech => (
-                  <Link
-                    key={tech}
-                    href={buildFilterUrl("technologies", tech)}
-                    className="org-info-pill org-info-pill--tech"
-                    title={`Find organizations using ${tech}`}
-                  >
-                    {tech}
-                  </Link>
-                ))}
+                {data.technologies.map(tech => {
+                  const href = qualifiedTechnologies?.has(tech)
+                    ? getTechnologyPath(tech)
+                    : buildFilterUrl("technologies", tech)
+                  return (
+                    <Link
+                      key={tech}
+                      href={href}
+                      className="org-info-pill org-info-pill--tech"
+                      title={`Find organizations using ${tech}`}
+                    >
+                      {tech}
+                    </Link>
+                  )
+                })}
               </div>
             </div>
           )}
@@ -251,16 +343,21 @@ export function OrgInfo({ data, config }: OrgInfoProps) {
             <div className="org-info-meta-group">
               <h2 className="org-info-meta-label">Topics</h2>
               <div className="org-info-pill-list">
-                {data.topics.map(topic => (
-                  <Link
-                    key={topic}
-                    href={buildFilterUrl("topics", topic)}
-                    className="org-info-pill org-info-pill--topic"
-                    title={`Find organizations with topic ${topic}`}
-                  >
-                    {topic}
-                  </Link>
-                ))}
+                {data.topics.map(topic => {
+                  const href = qualifiedTopics?.has(topic)
+                    ? getTopicPath(topic)
+                    : buildFilterUrl("topics", topic)
+                  return (
+                    <Link
+                      key={topic}
+                      href={href}
+                      className="org-info-pill org-info-pill--topic"
+                      title={`Find organizations with topic ${topic}`}
+                    >
+                      {topic}
+                    </Link>
+                  )
+                })}
               </div>
             </div>
           )}

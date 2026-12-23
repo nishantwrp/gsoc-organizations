@@ -12,7 +12,13 @@ export function createOrgFuseIndex(
 ): Fuse<OrganizationSummary> {
   return new Fuse(organizations, {
     threshold: 0.3,
-    keys: ["name"],
+    ignoreLocation: true,
+    keys: [
+      { name: "name", weight: 0.55 },
+      { name: "technologies", weight: 0.22 },
+      { name: "topics", weight: 0.13 },
+      { name: "description", weight: 0.1 },
+    ],
   })
 }
 
