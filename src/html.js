@@ -2,7 +2,7 @@ import React from "react"
 import PropTypes from "prop-types"
 
 export default function HTML(props) {
-  const themeInitScript = `
+  const prePaintInitScript = `
     (function() {
       try {
         var stored = localStorage.getItem('gsoc-orgs-theme');
@@ -10,6 +10,15 @@ export default function HTML(props) {
           ? stored
           : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', theme);
+        if (window.location.pathname === '/' && window.location.search) {
+          var params = new URLSearchParams(window.location.search);
+          if (params.get('filters') || params.get('search')) {
+            document.documentElement.setAttribute('data-hydrating-filtered', 'true');
+            setTimeout(function() {
+              document.documentElement.removeAttribute('data-hydrating-filtered');
+            }, 1500);
+          }
+        }
       } catch (e) {}
     })();
   `
@@ -23,12 +32,22 @@ export default function HTML(props) {
           name="viewport"
           content="width=device-width, initial-scale=1, shrink-to-fit=no"
         />
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: prePaintInitScript }} />
         {props.headComponents}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
           href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preconnect"
+          href="https://summerofcode.withgoogle.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preconnect"
+          href="https://lh3.googleusercontent.com"
           crossOrigin="anonymous"
         />
         <link

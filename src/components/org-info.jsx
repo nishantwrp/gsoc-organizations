@@ -15,6 +15,7 @@ import {
 import { faXTwitter } from "@fortawesome/free-brands-svg-icons"
 
 import "./org-info.css"
+import OrgLogo from "./org-logo"
 
 const buildFilterUrl = (filterKey, value) => {
   const payload = { [filterKey]: [value] }
@@ -60,21 +61,13 @@ const OrgInfo = ({ data }) => {
 
   return (
     <div className="org-info-card">
-      <div
+      <OrgLogo
+        src={data.image_url}
+        name={data.name}
+        backgroundColor={data.image_background_color}
+        priority={true}
         className="org-info-logo-container"
-        style={{
-          backgroundColor: data.image_background_color || "#ffffff",
-        }}
-      >
-        <div
-          className="org-info-logo"
-          style={{
-            backgroundImage: `url(${data.image_url})`,
-          }}
-          role="img"
-          aria-label={`${data.name} logo`}
-        />
-      </div>
+      />
 
       <div className="org-info-body">
         {!isParticipatingIn2027 && !!data.guide_url && (

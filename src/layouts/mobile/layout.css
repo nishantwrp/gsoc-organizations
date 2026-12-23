@@ -1,8 +1,0 @@
-.mobile-layout {
-  min-height: 100vh;
-  background-color: var(--bg-canvas);
-}
-
-.mobile-layout-content {
-  padding: calc(var(--mobile-topbar-height) + 14px) 14px 32px;
-}

@@ -46,3 +46,14 @@
 .theme-toggle-label {
   line-height: 1;
 }
+
+@media (max-width: 991px) {
+  .theme-toggle-btn {
+    width: 36px;
+    padding: 0;
+  }
+
+  .theme-toggle-label {
+    display: none;
+  }
+}

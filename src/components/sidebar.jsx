@@ -20,39 +20,10 @@ import { useAppDispatch, useAppSelector } from "../store"
 import { clearFilters, getFilters } from "../store/filters"
 import { useTheme } from "../context/theme"
 
-const getSidebarStyles = config => {
-  if (config.mode === "desktop") {
-    return {
-      width: "var(--sidebar-width)",
-    }
-  }
-
-  if (config.mode === "mobile") {
-    const mobileCss = {
-      width: "320px",
-      maxWidth: "85vw",
-    }
-
-    if (config.visible) {
-      return {
-        ...mobileCss,
-        transform: "translateX(0%)",
-      }
-    } else {
-      return {
-        ...mobileCss,
-        transform: "translateX(-105%)",
-      }
-    }
-  }
-}
-
-const Sidebar = ({ config, showFilters, onClose }) => {
+const Sidebar = ({ showFilters, isOpen, onClose }) => {
   const dispatch = useAppDispatch()
   const filters = useAppSelector(getFilters)
   const { theme } = useTheme()
-  const sidebarStyle = useMemo(() => getSidebarStyles(config), [config])
-  const isMobile = config.mode === "mobile"
 
   const activeFilterCount = useMemo(
     () =>
@@ -105,9 +76,9 @@ const Sidebar = ({ config, showFilters, onClose }) => {
   )
 
   return (
-    <div
-      className={`sidebar-sidebar ${isMobile ? "sidebar-sidebar--mobile" : ""}`}
-      style={sidebarStyle}
+    <aside
+      className={`sidebar-sidebar ${isOpen ? "sidebar-sidebar--open" : ""}`}
+      aria-label="Filters and navigation"
     >
       <div className="sidebar-div">
         <div className="sidebar-header">
@@ -118,7 +89,7 @@ const Sidebar = ({ config, showFilters, onClose }) => {
               {brandContent}
             </Link>
           )}
-          {isMobile && onClose && (
+          {onClose && (
             <button
               type="button"
               className="sidebar-close-btn"
@@ -246,21 +217,19 @@ const Sidebar = ({ config, showFilters, onClose }) => {
           </div>
         </div>
       </div>
-    </div>
+    </aside>
   )
 }
 
 Sidebar.propTypes = {
-  config: PropTypes.object,
   showFilters: PropTypes.bool,
+  isOpen: PropTypes.bool,
   onClose: PropTypes.func,
 }
 
 Sidebar.defaultProps = {
-  config: {
-    mode: "desktop",
-  },
   showFilters: true,
+  isOpen: false,
   onClose: undefined,
 }
 

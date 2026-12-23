@@ -6,3 +6,9 @@
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
 }
+
+@media (min-width: 992px) {
+  .mobile-dimmer {
+    display: none !important;
+  }
+}

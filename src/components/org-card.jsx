@@ -7,8 +7,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons"
 
 import "./org-card.css"
+import OrgLogo from "./org-logo"
 
-const OrgCard = ({ data }) => {
+const OrgCard = ({ data, priority = false }) => {
   const isMobile = useBreakpoint().md
 
   const yearKeys = Object.keys(data.years).sort().reverse()
@@ -32,24 +33,17 @@ const OrgCard = ({ data }) => {
 
   const card = (
     <article className="org-card-container">
-      <div
+      <OrgLogo
+        src={data.image_url}
+        name={data.name}
+        backgroundColor={data.image_background_color}
+        priority={priority}
         className="org-card-logo-container"
-        style={{
-          backgroundColor: data.image_background_color || "#ffffff",
-        }}
       >
-        <div
-          className="org-card-logo"
-          style={{
-            backgroundImage: `url(${data.image_url})`,
-          }}
-          role="img"
-          aria-label={`${data.name} logo`}
-        />
         {isFirstTime2026 && (
           <span className="org-card-new-badge">New in 2026</span>
         )}
-      </div>
+      </OrgLogo>
 
       <div className="org-card-body">
         <div className="org-card-title-row">
@@ -117,10 +111,14 @@ const OrgCard = ({ data }) => {
 
 OrgCard.propTypes = {
   data: PropTypes.object.isRequired,
+  priority: PropTypes.bool,
 }
 
 const isSameOrg = (prevData, newData) => {
-  return prevData.data.name === newData.data.name
+  return (
+    prevData.data.name === newData.data.name &&
+    prevData.priority === newData.priority
+  )
 }
 
 export default memo(OrgCard, isSameOrg)

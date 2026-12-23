@@ -148,6 +148,14 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
   gap: 18px;
+  transition: opacity 120ms ease-out;
+}
+
+/* Prevent brief unfiltered SSR flash on shared ?filters= / ?search= URLs */
+html[data-hydrating-filtered="true"] .index-org-cards-grid,
+html[data-hydrating-filtered="true"] .index-result-pill {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Empty state */

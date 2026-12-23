@@ -320,6 +320,12 @@ const IndexPage = ({ data }) => {
     },
   ]
 
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.removeAttribute("data-hydrating-filtered")
+    }
+  }, [])
+
   React.useEffect(() => {
     const timer = setTimeout(() => {
       try {
@@ -405,8 +411,8 @@ const IndexPage = ({ data }) => {
 
       {filteredOrganizations.length > 0 ? (
         <div className="index-org-cards-grid">
-          {filteredOrganizations.map(org => (
-            <OrgCard key={org.name} data={org} />
+          {filteredOrganizations.map((org, idx) => (
+            <OrgCard key={org.name} data={org} priority={idx < 12} />
           ))}
         </div>
       ) : (
