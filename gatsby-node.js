@@ -78,6 +78,14 @@ const getAllNodesData = organizations => {
   }
 }
 
+let cachedOrganizations = null
+const getCompiledOrganizations = () => {
+  if (!cachedOrganizations) {
+    cachedOrganizations = compileData()
+  }
+  return cachedOrganizations
+}
+
 exports.sourceNodes = async ({
   actions,
   createNodeId,
@@ -100,7 +108,7 @@ exports.sourceNodes = async ({
     createNode(gatsbyNode)
   }
 
-  const organizations = compileData()
+  const organizations = getCompiledOrganizations()
   const nodesData = getAllNodesData(organizations)
 
   for (const [nodeType, nodeObjects] of Object.entries(nodesData)) {
@@ -115,21 +123,28 @@ exports.sourceNodes = async ({
 }
 
 exports.createPages = ({ actions: { createPage } }) => {
-  const organizations = compileData()
+  const organizations = getCompiledOrganizations()
   for (const organization of organizations) {
-    for (const year of Object.keys(organization.years)) {
-      organization.years[year].projects = organization.years[year].projects.map(
-        project => {
-          delete project["description"]
-          return project
-        }
-      )
+    const compactYears = {}
+    for (const [year, yearData] of Object.entries(organization.years)) {
+      compactYears[year] = {
+        ...yearData,
+        projects: yearData.projects.map(project => {
+          const { description: _description, ...compactProject } = project
+          return compactProject
+        }),
+      }
     }
 
     createPage({
       path: `organization/${slugify(organization.name, { lower: true })}/`,
       component: require.resolve("./src/templates/organization.jsx"),
-      context: { organization: organization },
+      context: {
+        organization: {
+          ...organization,
+          years: compactYears,
+        },
+      },
     })
   }
 }

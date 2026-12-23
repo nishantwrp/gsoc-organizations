@@ -1,5 +1,5 @@
 const fs = require("fs")
-fs.readFile("package-lock.json", (err, data) => {
+fs.readFile("package-lock.json", err => {
   if (err) {
     return
   }

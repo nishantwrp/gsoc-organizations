@@ -1,4 +1,3 @@
-
 name: Lint checks
 on:
   push:
@@ -9,31 +8,23 @@ on:
       - master
 
 jobs:
-  package-lock:
-    runs-on:  ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
+  checks:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 24
-      - name: Install dependencies
-        run: yarn install
-      - name: Run check
+          node-version-file: ".nvmrc"
+          cache: "yarn"
+      - name: Check no package-lock.json
         run: node scripts/package-lock-check.js
-  prettier:
-    runs-on:  ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-    steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v3
-        with:
-          node-version: 24
       - name: Install dependencies
-        run: yarn install
-      - name: Run check
-        run: npm run lint
+        run: yarn install --frozen-lockfile
+      - name: Check formatting (Prettier)
+        run: yarn lint
+      - name: Validate dataset & filters
+        run: yarn validate-data
+      - name: Run unit tests
+        run: yarn test
+      - name: Build site
+        run: yarn build
