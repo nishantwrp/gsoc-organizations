@@ -15,6 +15,36 @@ const getInitials = name => {
   return (words[0][0] + words[1][0]).toUpperCase()
 }
 
+export const isNeutralLightColor = color => {
+  if (!color) return true
+  const trimmed = color.trim().toLowerCase()
+  if (trimmed === "" || trimmed === "white" || trimmed === "transparent") {
+    return true
+  }
+
+  let hex = trimmed.startsWith("#") ? trimmed.slice(1) : null
+  if (!hex) return false
+
+  if (hex.length === 3) {
+    hex = hex
+      .split("")
+      .map(ch => ch + ch)
+      .join("")
+  }
+  if (hex.length !== 6 || !/^[0-9a-f]{6}$/.test(hex)) {
+    return false
+  }
+
+  const r = parseInt(hex.slice(0, 2), 16)
+  const g = parseInt(hex.slice(2, 4), 16)
+  const b = parseInt(hex.slice(4, 6), 16)
+
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+  const chroma = Math.max(r, g, b) - Math.min(r, g, b)
+
+  return luminance > 0.85 && chroma < 25
+}
+
 const OrgLogo = ({
   src,
   name,
@@ -25,6 +55,7 @@ const OrgLogo = ({
 }) => {
   const [status, setStatus] = useState(src ? "loading" : "error")
   const imgRef = useRef(null)
+  const adaptForDarkMode = isNeutralLightColor(backgroundColor)
 
   useEffect(() => {
     if (!src) {
@@ -43,7 +74,7 @@ const OrgLogo = ({
     <div
       className={`org-logo-stage ${
         status === "loading" ? "org-logo-stage--loading" : ""
-      } ${className}`}
+      } ${adaptForDarkMode ? "org-logo-stage--adaptive" : ""} ${className}`}
       style={{
         backgroundColor: backgroundColor || "#ffffff",
       }}

@@ -6,6 +6,27 @@
   overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
+  isolation: isolate;
+}
+
+/* Soft muted inset stage in dark mode: cuts glare while keeping 100% authentic brand colors */
+[data-theme="dark"] .org-logo-stage {
+  margin: 10px 10px 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .org-info-logo-container.org-logo-stage {
+  margin: 14px 14px 0;
+  border-radius: 12px;
+}
+
+[data-theme="dark"] .org-logo-stage--adaptive {
+  background-color: var(--bg-logo-stage) !important;
+}
+
+[data-theme="dark"] .org-logo-stage--adaptive .org-logo-img {
+  mix-blend-mode: multiply;
 }
 
 .org-logo-stage--loading::before {
