@@ -188,13 +188,45 @@
   padding: 8px 12px 16px;
 }
 
+.sidebar-quick-hubs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.sidebar-quick-hub-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.sidebar-quick-hub-pill:hover {
+  border-color: var(--accent-primary-border);
+  background-color: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+
 /* Org detail sidebar navigation state */
 .sidebar-org-nav {
-  padding: 18px 16px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
   flex: 1;
+  overflow-y: auto;
 }
 
 .sidebar-back-btn {
@@ -218,6 +250,61 @@
 .sidebar-back-btn:hover {
   background-color: var(--accent-primary);
   color: #ffffff;
+}
+
+.sidebar-explore-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-explore-heading {
+  margin: 0;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.sidebar-explore-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-explore-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.sidebar-explore-link:hover {
+  background-color: var(--bg-subtle);
+  color: var(--accent-primary);
+}
+
+.sidebar-explore-icon {
+  width: 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.sidebar-explore-link:hover .sidebar-explore-icon {
+  color: var(--accent-primary);
 }
 
 .sidebar-about-card {
