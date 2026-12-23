@@ -23,6 +23,7 @@ interface ExploreStateContextValue {
   toggleFilter: (key: FilterKey, value: string) => void
   removeFilter: (key: FilterKey, value: string) => void
   clearFilters: () => void
+  resetAll: () => void
 }
 
 const ExploreStateContext = createContext<ExploreStateContextValue | null>(null)
@@ -118,6 +119,10 @@ export function ExploreStateProvider({
     pushUrlSearch(buildQueryString(currentSearch, createEmptyFilters()))
   }, [])
 
+  const resetAll = useCallback(() => {
+    pushUrlSearch("")
+  }, [])
+
   const value = useMemo<ExploreStateContextValue>(
     () => ({
       search,
@@ -127,8 +132,17 @@ export function ExploreStateProvider({
       toggleFilter,
       removeFilter,
       clearFilters,
+      resetAll,
     }),
-    [search, filters, setSearch, toggleFilter, removeFilter, clearFilters]
+    [
+      search,
+      filters,
+      setSearch,
+      toggleFilter,
+      removeFilter,
+      clearFilters,
+      resetAll,
+    ]
   )
 
   return (

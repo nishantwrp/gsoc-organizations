@@ -9,14 +9,22 @@ import "./search.css"
 
 function SearchComponent() {
   const { search, setSearch } = useExploreState()
-  const [draft, setDraft] = useState<{ syncedSearch: string; value: string }>({
-    syncedSearch: search,
-    value: search,
-  })
+  const [draft, setDraft] = useState<{
+    baseSearch: string
+    value: string
+  } | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const searchText = draft.syncedSearch === search ? draft.value : search
+  const searchText =
+    draft !== null && draft.baseSearch === search ? draft.value : search
+
+  useEffect(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current)
+      debounceTimerRef.current = null
+    }
+  }, [search])
 
   useEffect(() => {
     return () => {
@@ -29,12 +37,14 @@ function SearchComponent() {
   const handleChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       const nextValue = event.target.value
-      setDraft({ syncedSearch: search, value: nextValue })
+      setDraft({ baseSearch: search, value: nextValue })
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current)
       }
       debounceTimerRef.current = setTimeout(() => {
+        debounceTimerRef.current = null
         setSearch(nextValue)
+        setDraft(null)
       }, 180)
     },
     [search, setSearch]
@@ -43,11 +53,12 @@ function SearchComponent() {
   const handleClear = useCallback(() => {
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current)
+      debounceTimerRef.current = null
     }
-    setDraft({ syncedSearch: search, value: "" })
+    setDraft(null)
     setSearch("")
     inputRef.current?.focus()
-  }, [search, setSearch])
+  }, [setSearch])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
