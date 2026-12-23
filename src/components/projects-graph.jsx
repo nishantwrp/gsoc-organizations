@@ -1,68 +1,155 @@
-import React from "react"
+import React, { useMemo } from "react"
 import PropTypes from "prop-types"
-
-import "./projects-graph.css"
-
 import "chart.js/auto"
 import { Bar } from "react-chartjs-2"
 
-const ProjectsGraph = ({ data: { years, numProjects } }) => {
-  const state = {
-    labels: years,
-    datasets: [
-      {
-        label: "Number of completed projects",
-        backgroundColor: "rgba(22, 105, 122, 0.7)",
-        hoverBackgroundColor: "rgba(22, 105, 122, 1)",
-        borderRadius: 5,
-        data: numProjects,
-        maxBarThickness: 50,
+import "./projects-graph.css"
+import { useTheme } from "../context/theme"
+
+const ProjectsGraph = ({ data: { years, numProjects }, yearsParticipated }) => {
+  const { theme } = useTheme()
+  const isDark = theme === "dark"
+
+  const stats = useMemo(() => {
+    const total = numProjects.reduce((sum, n) => sum + n, 0)
+    const activeYears =
+      yearsParticipated || numProjects.filter(n => n > 0).length
+    const avg = activeYears > 0 ? (total / activeYears).toFixed(1) : "0"
+    const peak = numProjects.length ? Math.max(...numProjects) : 0
+    const peakIndex = numProjects.indexOf(peak)
+    const peakYear = peakIndex >= 0 ? years[peakIndex] : "—"
+    return { total, activeYears, avg, peak, peakYear }
+  }, [years, numProjects, yearsParticipated])
+
+  const chartData = useMemo(
+    () => ({
+      labels: years,
+      datasets: [
+        {
+          label: "Completed projects",
+          backgroundColor: isDark
+            ? "rgba(62, 177, 199, 0.82)"
+            : "rgba(20, 99, 115, 0.8)",
+          hoverBackgroundColor: isDark ? "#f28738" : "#d95d00",
+          borderRadius: 6,
+          borderSkipped: false,
+          data: numProjects,
+          maxBarThickness: 42,
+        },
+      ],
+    }),
+    [years, numProjects, isDark]
+  )
+
+  const chartOptions = useMemo(
+    () => ({
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        title: {
+          display: false,
+        },
+        legend: {
+          display: false,
+        },
+        tooltip: {
+          enabled: true,
+          backgroundColor: isDark ? "#1f2937" : "#111827",
+          titleColor: "#f9fafb",
+          bodyColor: "#e5e7eb",
+          padding: 10,
+          cornerRadius: 8,
+          displayColors: false,
+          callbacks: {
+            label: ctx =>
+              `${ctx.parsed.y} ${ctx.parsed.y === 1 ? "project" : "projects"}`,
+          },
+        },
       },
-    ],
-  }
+      scales: {
+        x: {
+          grid: {
+            display: false,
+          },
+          border: {
+            color: isDark ? "#26303d" : "#e5e7eb",
+          },
+          ticks: {
+            color: isDark ? "#9ca3af" : "#6b7280",
+            font: {
+              size: 12,
+              weight: "600",
+            },
+          },
+        },
+        y: {
+          beginAtZero: true,
+          border: {
+            display: false,
+          },
+          grid: {
+            color: isDark
+              ? "rgba(148, 163, 184, 0.12)"
+              : "rgba(15, 23, 42, 0.06)",
+          },
+          ticks: {
+            precision: 0,
+            color: isDark ? "#9ca3af" : "#6b7280",
+            font: {
+              size: 12,
+            },
+          },
+        },
+      },
+    }),
+    [isDark]
+  )
 
   return (
-    <div className="projects-graph-container">
-      <Bar
-        data={state}
-        options={{
-          plugins: {
-            title: {
-              display: true,
-              text: "Number of completed projects",
-              fontSize: 14,
-            },
-            legend: {
-              display: false,
-            },
-            tooltip: {
-              enabled: true,
-            },
-          },
-          scales: {
-            x: {
-              grid: {
-                drawOnChartArea: false,
-              },
-            },
-            y: {
-              beginAtZero: true,
-              grid: {
-                drawOnChartArea: false,
-              },
-              ticks: {
-                stepSize: 1,
-              },
-            },
-          },
-        }}
-      />
+    <div className="projects-graph-card">
+      <div className="projects-graph-header">
+        <div>
+          <h2 className="projects-graph-title">Completed Projects by Year</h2>
+          <p className="projects-graph-subtitle">
+            Historical GSoC project volume across participation years
+          </p>
+        </div>
+      </div>
+
+      <div className="projects-graph-stats">
+        <div className="projects-stat-item">
+          <span className="projects-stat-value">{stats.total}</span>
+          <span className="projects-stat-label">Total Projects</span>
+        </div>
+        <div className="projects-stat-item">
+          <span className="projects-stat-value">{stats.activeYears}</span>
+          <span className="projects-stat-label">Years Active</span>
+        </div>
+        <div className="projects-stat-item">
+          <span className="projects-stat-value">{stats.avg}</span>
+          <span className="projects-stat-label">Avg / Year</span>
+        </div>
+        <div className="projects-stat-item">
+          <span className="projects-stat-value">
+            {stats.peak}
+            {stats.peak > 0 && (
+              <span className="projects-stat-sub"> ({stats.peakYear})</span>
+            )}
+          </span>
+          <span className="projects-stat-label">Peak Year</span>
+        </div>
+      </div>
+
+      <div className="projects-graph-canvas-wrap">
+        <Bar data={chartData} options={chartOptions} />
+      </div>
     </div>
   )
 }
 
 ProjectsGraph.propTypes = {
   data: PropTypes.object.isRequired,
+  yearsParticipated: PropTypes.number,
 }
 
 export default ProjectsGraph

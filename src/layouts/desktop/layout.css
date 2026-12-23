@@ -1,29 +1,78 @@
-.desktop-layout-grid {
-  margin-left: 0px !important;
-  margin-top: 0px !important;
-  margin-bottom: 0px !important;
-  margin-right: 0px !important;
+.desktop-layout-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
 }
 
-.desktop-layout-grid-row {
-  padding-bottom: 0px !important;
-  padding-top: 0px !important;
+.desktop-layout-sidebar-slot {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
 }
 
-.desktop-layout-grid-column {
-  padding-right: 0px !important;
-  padding-left: 0px !important;
-  padding-bottom: 0px !important;
+.desktop-layout-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.desktop-layout-search {
-  position: fixed;
-  z-index: 10;
-  padding-top: 10px;
-  padding-bottom: 10px;
-  /* 75% because sidebar is 25% of the width. */
-  width: 75%;
-  background-color: #ffff;
-  border-bottom: 1px solid rgb(212, 218, 223);
-  box-shadow: rgba(116, 129, 141, 0.1) 0px 3px 8px 0px;
+.desktop-layout-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  height: var(--topbar-height);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background-color: var(--bg-topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.desktop-layout-topbar-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.desktop-layout-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.desktop-topbar-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.desktop-topbar-back-link:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.desktop-layout-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 28px 40px;
 }

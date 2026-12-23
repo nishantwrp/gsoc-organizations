@@ -1,35 +1,69 @@
 .page-404-container {
-  height: 100vh;
-  width: 100vw;
-}
-
-.page-404-table {
-  height: 100%;
+  min-height: 100vh;
   width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: var(--bg-canvas);
 }
 
-.page-404-content {
+.page-404-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 32px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-md);
   text-align: center;
+}
+
+.page-404-logo {
+  display: flex;
   justify-content: center;
+  margin-bottom: 18px;
 }
 
 .page-404-header {
-  font-family: "Galano Grotesque Alt Medium";
-  font-size: 48px;
-  color: #db6400;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--accent-primary);
 }
 
-.page-404-content-main {
-  font-family: "Galano Grotesque Alt Medium";
-  font-size: 20px;
-  color: #db6400;
+.page-404-title {
+  margin: 12px 0 6px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
-.page-404-content-main a {
-  font-size: 20px;
-  color: #db6400;
+.page-404-desc {
+  margin: 0 0 24px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
 }
 
-.page-404-content-main a:hover {
-  color: #16697a;
+.page-404-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color var(--transition-fast);
+}
+
+.page-404-btn:hover {
+  background-color: var(--accent-primary-hover);
+  color: #ffffff;
 }

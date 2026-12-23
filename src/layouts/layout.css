@@ -1,27 +1,15 @@
-body {
-  margin: 0px;
-  padding: 0px;
-  min-height: 100vh;
-  background-color: #fdfdfd;
-}
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
-
-a:hover {
-  color: inherit;
-}
+@import "../styles/theme.css";
 
 @font-face {
   font-family: "Galano Grotesque Alt Medium";
   src: url("/fonts/GalanoGrotesqueAltMedium.woff");
+  font-display: swap;
 }
 
 @font-face {
   font-family: "Galano Grotesque Alt Light";
   src: url("/fonts/GalanoGrotesqueAltLight.otf");
+  font-display: swap;
 }
 
 .noselect {

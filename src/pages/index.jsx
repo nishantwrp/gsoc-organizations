@@ -1,8 +1,14 @@
-import React, { useEffect, useMemo } from "react"
+import React, { useEffect, useMemo, useState, useCallback } from "react"
 import Fuse from "fuse.js"
 import { graphql } from "gatsby"
-import { useBreakpoint } from "gatsby-plugin-breakpoints"
 import { useLocation } from "@reach/router"
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import {
+  faArrowDownWideShort,
+  faXmark,
+  faMagnifyingGlass,
+  faRotateLeft,
+} from "@fortawesome/free-solid-svg-icons"
 
 import "./index.css"
 
@@ -10,27 +16,53 @@ import Layout from "../layouts/layout"
 import OrgCard from "../components/org-card"
 import SEO from "../components/seo"
 import Notification from "../components/notification"
-import { Grid } from "semantic-ui-react"
 import { useAppSelector, useAppDispatch } from "../store"
-import { getSearch } from "../store/search"
-import { getFilters, getFiltersFromSearchUrl } from "../store/filters"
+import { getSearch, setSearch } from "../store/search"
+import {
+  getFilters,
+  getFiltersFromSearchUrl,
+  removeFilter,
+  clearFilters,
+} from "../store/filters"
 import { getSearchParam } from "../utils/searchParams"
 import { EventBus } from "../utils/events"
 import { urlChanged } from "../store/actions"
 
+const FILTER_LABELS = {
+  shortcuts: "Shortcut",
+  years: "Year",
+  categories: "Category",
+  technologies: "Tech",
+  topics: "Topic",
+}
+
 const getOrganizations = data => {
   return data.allOrganization.edges.map(orgNode => {
-    let org = orgNode.node
-    for (const yearKey of Object.keys(org.years)) {
+    const node = orgNode.node
+    const normalizedYears = {}
+    for (const yearKey of Object.keys(node.years || {})) {
       if (yearKey[0] === "_") {
-        if (org.years[yearKey] !== null) {
-          let year = yearKey.slice(1)
-          org.years[year] = org.years[yearKey]
+        if (node.years[yearKey] !== null) {
+          normalizedYears[yearKey.slice(1)] = node.years[yearKey]
         }
-        delete org.years[yearKey]
+      } else if (node.years[yearKey] !== null) {
+        normalizedYears[yearKey] = node.years[yearKey]
       }
     }
-    return org
+
+    const yearNumbers = Object.keys(normalizedYears).map(Number)
+    const totalProjects = Object.values(normalizedYears).reduce(
+      (sum, y) => sum + (y?.num_projects || 0),
+      0
+    )
+
+    return {
+      ...node,
+      years: normalizedYears,
+      _yearsCount: yearNumbers.length,
+      _latestYear: yearNumbers.length ? Math.max(...yearNumbers) : 0,
+      _totalProjects: totalProjects,
+    }
   })
 }
 
@@ -43,7 +75,12 @@ const getFuseSearch = organizations => {
   return new Fuse(organizations, options)
 }
 
-const getFilteredOrganizations = (organizations, searchQuery, filters) => {
+const getFilteredOrganizations = (
+  organizations,
+  searchQuery,
+  filters,
+  sortBy
+) => {
   let filteredOrganizations = organizations
 
   if (searchQuery !== "") {
@@ -121,6 +158,39 @@ const getFilteredOrganizations = (organizations, searchQuery, filters) => {
     filteredOrganizations = newFilteredOrganizations
   }
 
+  if (sortBy === "name-asc") {
+    return [...filteredOrganizations].sort((a, b) =>
+      a.name.localeCompare(b.name)
+    )
+  }
+
+  if (sortBy === "years-desc") {
+    return [...filteredOrganizations].sort(
+      (a, b) =>
+        b._yearsCount - a._yearsCount ||
+        b._totalProjects - a._totalProjects ||
+        a.name.localeCompare(b.name)
+    )
+  }
+
+  if (sortBy === "projects-desc") {
+    return [...filteredOrganizations].sort(
+      (a, b) =>
+        b._totalProjects - a._totalProjects ||
+        b._yearsCount - a._yearsCount ||
+        a.name.localeCompare(b.name)
+    )
+  }
+
+  if (sortBy === "recent") {
+    return [...filteredOrganizations].sort(
+      (a, b) =>
+        b._latestYear - a._latestYear ||
+        b._totalProjects - a._totalProjects ||
+        a.name.localeCompare(b.name)
+    )
+  }
+
   return filteredOrganizations
 }
 
@@ -129,12 +199,57 @@ const IndexPage = ({ data }) => {
   const searchQuery = useAppSelector(getSearch)
   const filters = useAppSelector(getFilters)
   const location = useLocation()
+  const [sortBy, setSortBy] = useState("default")
+
   const allOrganizations = useMemo(() => getOrganizations(data), [data])
-  const filteredOrganizations = getFilteredOrganizations(
-    allOrganizations,
-    searchQuery,
-    filters
+  const filteredOrganizations = useMemo(
+    () =>
+      getFilteredOrganizations(allOrganizations, searchQuery, filters, sortBy),
+    [allOrganizations, searchQuery, filters, sortBy]
   )
+
+  const activeChips = useMemo(() => {
+    const chips = []
+    if (searchQuery) {
+      chips.push({
+        type: "search",
+        label: "Search",
+        value: searchQuery,
+      })
+    }
+    for (const [filterName, values] of Object.entries(filters)) {
+      if (Array.isArray(values)) {
+        for (const val of values) {
+          chips.push({
+            type: filterName,
+            label: FILTER_LABELS[filterName] || filterName,
+            value: val,
+          })
+        }
+      }
+    }
+    return chips
+  }, [filters, searchQuery])
+
+  const handleRemoveChip = useCallback(
+    chip => {
+      if (chip.type === "search") {
+        dispatch(setSearch(""))
+        EventBus.emit("updateSearch", "")
+      } else {
+        dispatch(removeFilter({ name: chip.type, val: chip.value }))
+      }
+    },
+    [dispatch]
+  )
+
+  const handleResetAll = useCallback(() => {
+    dispatch(clearFilters())
+    if (searchQuery) {
+      dispatch(setSearch(""))
+      EventBus.emit("updateSearch", "")
+    }
+  }, [dispatch, searchQuery])
 
   useEffect(() => {
     // This executes when there's an update in the url. (Example: User pressed back)
@@ -205,33 +320,117 @@ const IndexPage = ({ data }) => {
     },
   ]
 
-  const cardColumns = useBreakpoint().l ? 3 : 4
-
   React.useEffect(() => {
-    setTimeout(() => {
-      ;(window.adsbygoogle = window.adsbygoogle || []).push({})
+    const timer = setTimeout(() => {
+      try {
+        ;(window.adsbygoogle = window.adsbygoogle || []).push({})
+      } catch (e) {
+        // Ignore adsense errors in local/blocked environments
+      }
     }, 2000)
+    return () => clearTimeout(timer)
   }, [])
+
+  const isFiltered = activeChips.length > 0
 
   return (
     <Layout>
       <SEO title={"Home"} meta={meta} />
-      <Grid className="index-org-cards-grid">
-        <Notification />
-      </Grid>
-      <div style={{ marginTop: "1rem", textAlign: "center" }}>
-        <a className="ui orange label">
-          {filteredOrganizations.length} results
-        </a>
+      <Notification />
+
+      <div className="index-toolbar">
+        <div className="index-toolbar-summary">
+          <h1 className="index-heading">Organizations</h1>
+          <span className="index-result-pill">
+            {isFiltered
+              ? `${filteredOrganizations.length} of ${allOrganizations.length}`
+              : `${allOrganizations.length} total`}
+          </span>
+        </div>
+
+        <div className="index-sort-control">
+          <FontAwesomeIcon
+            icon={faArrowDownWideShort}
+            className="index-sort-icon"
+            aria-hidden="true"
+          />
+          <label htmlFor="org-sort-select" className="index-sort-label">
+            Sort
+          </label>
+          <select
+            id="org-sort-select"
+            className="index-sort-select"
+            value={sortBy}
+            onChange={e => setSortBy(e.target.value)}
+          >
+            <option value="default">
+              {searchQuery ? "Relevance" : "Default"}
+            </option>
+            <option value="name-asc">Name (A–Z)</option>
+            <option value="projects-desc">Most Projects</option>
+            <option value="years-desc">Most Years Active</option>
+            <option value="recent">Most Recent Year</option>
+          </select>
+        </div>
       </div>
-      <Grid className="index-org-cards-grid" stackable columns={cardColumns}>
-        {filteredOrganizations.map(org => (
-          <Grid.Column key={org.name}>
-            <OrgCard data={org} />
-          </Grid.Column>
-        ))}
-      </Grid>
-      <div style={{ padding: "1rem" }}>
+
+      {isFiltered && (
+        <div className="index-active-filters" aria-label="Active filters">
+          {activeChips.map(chip => (
+            <button
+              key={`${chip.type}-${chip.value}`}
+              type="button"
+              className="index-filter-chip"
+              onClick={() => handleRemoveChip(chip)}
+              title={`Remove ${chip.label}: ${chip.value}`}
+            >
+              <span className="index-filter-chip-type">{chip.label}:</span>
+              <span className="index-filter-chip-val">{chip.value}</span>
+              <FontAwesomeIcon
+                icon={faXmark}
+                className="index-filter-chip-x"
+                aria-hidden="true"
+              />
+            </button>
+          ))}
+          <button
+            type="button"
+            className="index-clear-chips-btn"
+            onClick={handleResetAll}
+          >
+            Clear all
+          </button>
+        </div>
+      )}
+
+      {filteredOrganizations.length > 0 ? (
+        <div className="index-org-cards-grid">
+          {filteredOrganizations.map(org => (
+            <OrgCard key={org.name} data={org} />
+          ))}
+        </div>
+      ) : (
+        <div className="index-empty-state">
+          <div className="index-empty-icon" aria-hidden="true">
+            <FontAwesomeIcon icon={faMagnifyingGlass} />
+          </div>
+          <h2 className="index-empty-title">No matching organizations</h2>
+          <p className="index-empty-desc">
+            We couldn&apos;t find any GSoC organizations matching your current
+            search and filter combination.
+          </p>
+          <button
+            type="button"
+            className="index-empty-reset-btn"
+            onClick={handleResetAll}
+          >
+            <FontAwesomeIcon icon={faRotateLeft} />
+            <span>Reset search &amp; filters</span>
+          </button>
+        </div>
+      )}
+
+      <div className="index-ad-slot">
         <ins
           className="adsbygoogle"
           style={{ display: "block" }}

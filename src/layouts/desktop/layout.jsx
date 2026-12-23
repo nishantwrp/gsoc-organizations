@@ -1,34 +1,40 @@
 import React from "react"
 import PropTypes from "prop-types"
+import { Link } from "gatsby"
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons"
 
 import "./layout.css"
 
 import Sidebar from "../../components/sidebar"
 import Search from "../../components/search"
-import { Grid } from "semantic-ui-react"
+import ThemeToggle from "../../components/theme-toggle"
 
 const Layout = ({ children, showFiltersAndSearch }) => {
-  const searchStyle = showFiltersAndSearch ? {} : { display: "none" }
-  const contentStyle = showFiltersAndSearch ? { paddingTop: "60px" } : {}
-
   return (
-    <Grid className="desktop-layout-grid">
-      <Grid.Row className="desktop-layout-grid-row">
-        <Grid.Column className="desktop-layout-grid-column" width={4}>
-          <Sidebar showFilters={showFiltersAndSearch} />
-        </Grid.Column>
-        <Grid.Column className="desktop-layout-grid-column" width={12}>
-          <center>
-            <div className="desktop-layout-search" style={searchStyle}>
+    <div className="desktop-layout-shell">
+      <aside className="desktop-layout-sidebar-slot">
+        <Sidebar showFilters={showFiltersAndSearch} />
+      </aside>
+      <div className="desktop-layout-main">
+        <header className="desktop-layout-topbar">
+          <div className="desktop-layout-topbar-left">
+            {showFiltersAndSearch ? (
               <Search />
-            </div>
-          </center>
-          <div className="desktop-layout-content" style={contentStyle}>
-            {children}
+            ) : (
+              <Link to="/" className="desktop-topbar-back-link">
+                <FontAwesomeIcon icon={faArrowLeft} />
+                <span>All Organizations</span>
+              </Link>
+            )}
           </div>
-        </Grid.Column>
-      </Grid.Row>
-    </Grid>
+          <div className="desktop-layout-topbar-right">
+            <ThemeToggle />
+          </div>
+        </header>
+        <main className="desktop-layout-content">{children}</main>
+      </div>
+    </div>
   )
 }
 

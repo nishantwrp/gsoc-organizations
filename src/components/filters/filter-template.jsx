@@ -51,10 +51,11 @@ class FilterTemplate extends React.Component {
   }
 
   handleSearchQuery(e, input) {
+    const value = input ? input.value : e.target.value
     this.setState(state => {
       return {
         ...state,
-        searchQuery: input.value,
+        searchQuery: value,
       }
     })
   }
@@ -72,13 +73,19 @@ class FilterTemplate extends React.Component {
   getSortedOptionIndexes() {
     const sortOrder = this.props.order === "asc" ? 1 : -1
 
-    const sortedOptions = this.getAllOptions().sort((a, b) => {
+    const allOptions = this.getAllOptions()
+    const indexedOptions = allOptions.map((item, idx) => ({ item, idx }))
+
+    indexedOptions.sort((aWrap, bWrap) => {
+      const a = aWrap.item
+      const b = bWrap.item
+
       if (this.isOptionSelected(a) ^ this.isOptionSelected(b)) {
         return this.isOptionSelected(a) ? -1 : 1
       }
 
       if (this.props.sortBy === "name") {
-        return (a.name > b.name ? 1 : -1) * sortOrder
+        return (a.name > b.name ? 1 : a.name < b.name ? -1 : 0) * sortOrder
       }
 
       if (this.props.sortBy === "frequency") {
@@ -90,8 +97,11 @@ class FilterTemplate extends React.Component {
             ? -1
             : 1
       }
+
+      return 0
     })
-    return sortedOptions.map(item => this.getAllOptions().indexOf(item))
+
+    return indexedOptions.map(wrap => wrap.idx)
   }
 
   getCheckboxLabel(index) {

@@ -1,6 +1,13 @@
 import React from "react"
 import PropTypes from "prop-types"
 import { connect } from "react-redux"
+import { Modal } from "semantic-ui-react"
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import {
+  faMagnifyingGlass,
+  faXmark,
+  faCheck,
+} from "@fortawesome/free-solid-svg-icons"
 
 import "./filter-modal.css"
 
@@ -8,7 +15,6 @@ import FilterTemplate, {
   mapDispatchWithProps,
   mapStateWithProps,
 } from "./filter-template"
-import { Modal, Button, Input, Grid, Checkbox } from "semantic-ui-react"
 
 class FilterModal extends FilterTemplate {
   constructor(props) {
@@ -26,19 +32,13 @@ class FilterModal extends FilterTemplate {
     }
   }
 
+  clearSearch = () => {
+    this.setState({ searchQuery: "" })
+  }
+
   render() {
-    const filteredCheckboxes = this.getFilteredOptionsIndexes().map(index => {
-      return (
-        <Grid.Column>
-          <Checkbox
-            checked={this.isIndexSelected(index)}
-            label={this.getCheckboxLabel(index)}
-            value={this.isIndexSelected(index)}
-            onChange={this.toggleChecked(index)}
-          />
-        </Grid.Column>
-      )
-    })
+    const filteredIndexes = this.getFilteredOptionsIndexes()
+    const selectedCount = this.getOptionIndexes(true).length
 
     return (
       <div className="filter-modal">
@@ -47,31 +47,100 @@ class FilterModal extends FilterTemplate {
           onOpen={this.toggleModal(true)}
           open={this.state.open}
           trigger={this.props.trigger}
+          size="small"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Filter by ${this.getDisplayableName()}`}
         >
-          <Modal.Header>Filter by {this.getDisplayableName()}</Modal.Header>
-          <Modal.Content className="filter-modal-content" scrolling>
-            <Input
-              size="small"
-              icon="search"
-              className="filter-modal-content-search"
-              value={this.state.searchQuery}
-              onChange={this.handleSearchQuery.bind(this)}
-              placeholder={`Search ${this.props.name}`}
-            />
-            <div className="filter-modal-content-filters">
-              <Grid stackable columns={3}>
-                {filteredCheckboxes}
-              </Grid>
+          <Modal.Header>
+            <div className="filter-modal-header-row">
+              <span>Filter by {this.getDisplayableName()}</span>
+              {selectedCount > 0 && (
+                <span className="filter-modal-selected-pill">
+                  {selectedCount} selected
+                </span>
+              )}
             </div>
+          </Modal.Header>
+          <Modal.Content className="filter-modal-content" scrolling>
+            <div className="filter-modal-search-wrap">
+              <FontAwesomeIcon
+                icon={faMagnifyingGlass}
+                className="filter-modal-search-icon"
+              />
+              <input
+                type="text"
+                className="filter-modal-search-input"
+                value={this.state.searchQuery}
+                onChange={e => this.handleSearchQuery(e)}
+                placeholder={`Search all ${this.props.name}...`}
+                aria-label={`Search all ${this.props.name}`}
+              />
+              {this.state.searchQuery && (
+                <button
+                  type="button"
+                  className="filter-modal-search-clear"
+                  onClick={this.clearSearch}
+                  aria-label="Clear search"
+                >
+                  <FontAwesomeIcon icon={faXmark} />
+                </button>
+              )}
+            </div>
+
+            {filteredIndexes.length === 0 ? (
+              <div className="filter-modal-empty">
+                No {this.props.name} match &ldquo;{this.state.searchQuery}
+                &rdquo;
+              </div>
+            ) : (
+              <div className="filter-modal-grid">
+                {filteredIndexes.map(index => {
+                  const option = this.getOptionFromIndex(index)
+                  const checked = this.isIndexSelected(index)
+                  const showCount =
+                    typeof option.frequency === "number" && option.frequency > 0
+
+                  return (
+                    <label
+                      key={option.name}
+                      className={`filter-option-row ${
+                        checked ? "filter-option-row--selected" : ""
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        className="filter-checkbox-native"
+                        checked={checked}
+                        onChange={this.toggleChecked(index)}
+                      />
+                      <span
+                        className="filter-checkbox-box"
+                        aria-hidden="true"
+                      />
+                      <span className="filter-option-label" title={option.name}>
+                        {option.name}
+                      </span>
+                      {showCount && (
+                        <span className="filter-option-freq">
+                          {option.frequency}
+                        </span>
+                      )}
+                    </label>
+                  )
+                })}
+              </div>
+            )}
           </Modal.Content>
           <Modal.Actions>
-            <Button
-              content="Done"
-              labelPosition="right"
-              icon="checkmark"
+            <button
+              type="button"
+              className="filter-modal-done-btn"
               onClick={this.toggleModal(false)}
-              color="orange"
-            />
+            >
+              <FontAwesomeIcon icon={faCheck} />
+              <span>Done</span>
+            </button>
           </Modal.Actions>
         </Modal>
       </div>

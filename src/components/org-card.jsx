@@ -2,48 +2,40 @@ import React, { memo } from "react"
 import PropTypes from "prop-types"
 import slugify from "slugify"
 import { useBreakpoint } from "gatsby-plugin-breakpoints"
+import { Link } from "gatsby"
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import { faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons"
 
 import "./org-card.css"
-
-import { Link } from "gatsby"
 
 const OrgCard = ({ data }) => {
   const isMobile = useBreakpoint().md
 
-  const years = Object.keys(data.years)
-    .map(year => {
-      return (
-        <span key={year} className="org-card-year">
-          {year}
-        </span>
-      )
-    })
-    .reverse()
+  const yearKeys = Object.keys(data.years).sort().reverse()
+  const isFirstTime2026 = yearKeys.length === 1 && yearKeys[0] === "2026"
 
-  let technologies = data.technologies.map(tech => {
-    return (
-      <span key={tech} className="org-card-technology">
-        {tech}
-      </span>
-    )
-  })
+  const totalProjects = Object.values(data.years).reduce(
+    (sum, yearObj) => sum + (yearObj?.num_projects || 0),
+    0
+  )
 
-  if (technologies.length > 5) {
-    const extra = technologies.length - 5
-    technologies = technologies.slice(0, 5)
-    technologies.push(
-      <span key={`#${extra} more`} className="org-card-technology-extra">
-        {extra} more
-      </span>
-    )
-  }
+  const years = yearKeys.map(year => (
+    <span key={year} className="org-card-year">
+      {year}
+    </span>
+  ))
+
+  const visibleTechnologies = data.technologies.slice(0, 5)
+  const extraTechCount = Math.max(0, data.technologies.length - 5)
+
+  const orgUrl = `/organization/${slugify(data.name, { lower: true })}/`
 
   const card = (
-    <div className="org-card-container">
+    <article className="org-card-container">
       <div
         className="org-card-logo-container"
         style={{
-          backgroundColor: data.image_background_color,
+          backgroundColor: data.image_background_color || "#ffffff",
         }}
       >
         <div
@@ -51,27 +43,72 @@ const OrgCard = ({ data }) => {
           style={{
             backgroundImage: `url(${data.image_url})`,
           }}
-        ></div>
+          role="img"
+          aria-label={`${data.name} logo`}
+        />
+        {isFirstTime2026 && (
+          <span className="org-card-new-badge">New in 2026</span>
+        )}
       </div>
-      <div className="org-card-name-container">{data.name}</div>
-      <div className="org-card-category-container">
-        <span>{data.category}</span>
+
+      <div className="org-card-body">
+        <div className="org-card-title-row">
+          <h3 className="org-card-name" title={data.name}>
+            {data.name}
+          </h3>
+          {!isMobile && (
+            <FontAwesomeIcon
+              icon={faArrowUpRightFromSquare}
+              className="org-card-external-icon"
+              aria-hidden="true"
+            />
+          )}
+        </div>
+
+        <div className="org-card-meta-row">
+          <span className="org-card-category" title={data.category}>
+            {data.category}
+          </span>
+          {totalProjects > 0 && (
+            <span className="org-card-project-count">
+              {totalProjects} {totalProjects === 1 ? "project" : "projects"}
+            </span>
+          )}
+        </div>
+
+        <p className="org-card-description">{data.description}</p>
+
+        <div className="org-card-footer">
+          <div className="org-card-years-container">{years}</div>
+          {visibleTechnologies.length > 0 && (
+            <div className="org-card-technologies-container">
+              {visibleTechnologies.map(tech => (
+                <span key={tech} className="org-card-technology">
+                  {tech}
+                </span>
+              ))}
+              {extraTechCount > 0 && (
+                <span className="org-card-technology-extra">
+                  +{extraTechCount} more
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-      <div className="org-card-description-container">{data.description}</div>
-      <div className="org-card-years-container">{years}</div>
-      <div className="org-card-technologies-container">{technologies}</div>
-    </div>
+    </article>
   )
 
   return isMobile ? (
-    <Link to={`/organization/${slugify(data.name, { lower: true })}/`}>
+    <Link to={orgUrl} className="org-card-link-wrap">
       {card}
     </Link>
   ) : (
     <a
-      href={`/organization/${slugify(data.name, { lower: true })}/`}
+      href={orgUrl}
       target="_blank"
       rel="noreferrer"
+      className="org-card-link-wrap"
     >
       {card}
     </a>
