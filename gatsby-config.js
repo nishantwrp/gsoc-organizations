@@ -14,7 +14,6 @@ module.exports = {
   plugins: [
     `gatsby-plugin-react-helmet`,
     `gatsby-plugin-sitemap`,
-    `gatsby-plugin-offline`,
     {
       resolve: "gatsby-plugin-robots-txt",
       options: {
@@ -33,6 +32,7 @@ module.exports = {
         icon: `static/images/logo.png`,
       },
     },
+    `gatsby-plugin-offline`,
     {
       resolve: "gatsby-plugin-breakpoints",
       options: {
