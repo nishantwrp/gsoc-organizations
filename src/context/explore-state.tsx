@@ -50,14 +50,14 @@ function getServerUrlSearch(): string {
   return ""
 }
 
-function replaceUrlSearch(nextQuery: string): void {
+function pushUrlSearch(nextQuery: string): void {
   if (typeof window === "undefined") {
     return
   }
   const nextUrl = `${window.location.pathname}${nextQuery}${window.location.hash}`
   const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`
   if (nextUrl !== currentUrl) {
-    window.history.replaceState(null, "", nextUrl)
+    window.history.pushState({}, "", nextUrl)
     urlListeners.forEach(listener => listener())
   }
 }
@@ -84,7 +84,7 @@ export function ExploreStateProvider({
   const setSearch = useCallback((query: string) => {
     const currentParams = new URLSearchParams(getClientUrlSearch())
     const currentFilters = parseFiltersParam(currentParams.get("filters"))
-    replaceUrlSearch(buildQueryString(query, currentFilters))
+    pushUrlSearch(buildQueryString(query, currentFilters))
   }, [])
 
   const toggleFilter = useCallback((key: FilterKey, value: string) => {
@@ -98,7 +98,7 @@ export function ExploreStateProvider({
         ? currentValues.filter(item => item !== value)
         : [...currentValues, value],
     }
-    replaceUrlSearch(buildQueryString(currentSearch, nextFilters))
+    pushUrlSearch(buildQueryString(currentSearch, nextFilters))
   }, [])
 
   const removeFilter = useCallback((key: FilterKey, value: string) => {
@@ -109,13 +109,13 @@ export function ExploreStateProvider({
       ...currentFilters,
       [key]: currentFilters[key].filter(item => item !== value),
     }
-    replaceUrlSearch(buildQueryString(currentSearch, nextFilters))
+    pushUrlSearch(buildQueryString(currentSearch, nextFilters))
   }, [])
 
   const clearFilters = useCallback(() => {
     const currentParams = new URLSearchParams(getClientUrlSearch())
     const currentSearch = currentParams.get("search") ?? ""
-    replaceUrlSearch(buildQueryString(currentSearch, createEmptyFilters()))
+    pushUrlSearch(buildQueryString(currentSearch, createEmptyFilters()))
   }, [])
 
   const value = useMemo<ExploreStateContextValue>(
