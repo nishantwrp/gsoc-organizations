@@ -1,6 +1,8 @@
 const filters = {
   "The Apertium Project": "Apertium",
   "AOSSIE - Australian Open Source Software Innovation and Education": "AOSSIE",
+  "AOSSIE - The Australian National University's Open-Source Software Innovation and Education":
+    "AOSSIE",
   "Berkman Center for Internet and Society":
     "Berkman Klein Center for Internet and Society",
   "Berkman Klein Center for Internet & Society at Harvard University":
@@ -33,6 +35,15 @@ const filters = {
   GNOME: "GNOME Foundation",
   "GNU Mailman": "GNU Mailman Project",
   "Kodi Foundation": "Kodi",
+  "Biomedical Informatics, Emory University":
+    "Department of Biomedical Informatics, Emory University",
+  "Department of Biomedical Informatics (BMI), Emory University School of Medicine":
+    "Department of Biomedical Informatics, Emory University",
+  "OpenMS Inc": "OpenMS",
+  "Systers, an Anita Borg Institute Community": "Systers Community",
+  "Systers, an Anita Borg Institute community": "Systers Community",
+  "TARDIS-SN": "TARDIS RT Collaboration",
+  "TARDIS SN": "TARDIS RT Collaboration",
 }
 
 const filter = name => {

@@ -8,7 +8,11 @@ const {
   getProgramConfig,
   isValidProgramStage,
 } = require("../api/compile-data")
-const { technologyFilters, topicFilters } = require("../api/filters")
+const {
+  nameFilters,
+  technologyFilters,
+  topicFilters,
+} = require("../api/filters")
 
 const errors = []
 
@@ -97,6 +101,9 @@ for (const [label, filterModule] of [
 }
 
 // Validate raw yearly data files.
+const rawOrgNames = new Set()
+let totalRawOrgRecords = 0
+
 for (const year of years) {
   const filePath = path.join(dataDir, `${year}.json`)
   const data = JSON.parse(fs.readFileSync(filePath, "utf8"))
@@ -109,10 +116,15 @@ for (const year of years) {
     `${year}.json: organizations must be a non-empty array`
   )
   for (const org of data.organizations || []) {
+    totalRawOrgRecords++
     assert(
       typeof org.name === "string" && org.name.trim().length > 0,
       `${year}.json: organization missing name`
     )
+    if (typeof org.name === "string") {
+      rawOrgNames.add(org.name)
+      rawOrgNames.add(org.name.trim())
+    }
     assert(
       Array.isArray(org.technologies),
       `${year}.json: ${org.name} missing technologies array`
@@ -128,6 +140,28 @@ for (const year of years) {
   }
 }
 
+// Validate name-filters entries match real dataset names and avoid chained aliases.
+for (const [alias, canonical] of Object.entries(nameFilters.filters)) {
+  assert(
+    typeof alias === "string" && alias.trim().length > 0,
+    `name-filters: alias key "${alias}" must be a non-empty string`
+  )
+  assert(
+    typeof canonical === "string" &&
+      canonical === canonical.trim() &&
+      canonical.length > 0,
+    `name-filters: canonical target "${canonical}" for "${alias}" must be a non-empty trimmed string`
+  )
+  assert(
+    rawOrgNames.has(alias),
+    `name-filters: alias "${alias}" does not match any raw organization name in api/data/*.json`
+  )
+  assert(
+    !Object.hasOwn(nameFilters.filters, canonical),
+    `name-filters: canonical target "${canonical}" for "${alias}" is itself an alias key`
+  )
+}
+
 // Validate compiled organizations, slugs, and tag casing uniqueness.
 const orgs = compileData()
 assert(orgs.length > 0, "compileData() returned zero organizations")
@@ -135,8 +169,10 @@ assert(orgs.length > 0, "compileData() returned zero organizations")
 const seenSlugs = new Map()
 const seenTechs = new Map()
 const seenTopics = new Map()
+let totalCompiledOrgYears = 0
 
 for (const org of orgs) {
+  totalCompiledOrgYears += Object.keys(org.years).length
   const slug = slugify(org.name, { lower: true })
   assert(slug.length > 0, `Empty slug for organization "${org.name}"`)
   if (seenSlugs.has(slug)) {
@@ -169,6 +205,11 @@ for (const org of orgs) {
     }
   }
 }
+
+assert(
+  totalCompiledOrgYears === totalRawOrgRecords,
+  `Compiled org-year count (${totalCompiledOrgYears}) does not match raw org record count (${totalRawOrgRecords}); possible same-year merge collision`
+)
 
 if (errors.length > 0) {
   console.error(`Data validation failed with ${errors.length} error(s):`)
