@@ -223,4 +223,75 @@ describe("api/compile-data", () => {
       }
     }
   })
+
+  it("merges known multi-year organization name variants (AOSSIE, Systers, TARDIS, Emory BMI, OpenMS)", () => {
+    expect(
+      nameFilters.filter(
+        "AOSSIE - The Australian National University's Open-Source Software Innovation and Education"
+      )
+    ).toBe("AOSSIE")
+
+    const orgs = compileData()
+
+    const expectSingleMergedOrg = (pattern, expectedName, expectedYears) => {
+      const matches = orgs.filter(org => pattern.test(org.name))
+      expect(matches).toHaveLength(1)
+      expect(matches[0].name).toBe(expectedName)
+      expect(Object.keys(matches[0].years).sort()).toEqual(expectedYears)
+    }
+
+    expectSingleMergedOrg(/\baossie\b/i, "AOSSIE", [
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024",
+      "2025",
+      "2026",
+    ])
+    expectSingleMergedOrg(/\bsysters\b/i, "Systers Community", [
+      "2016",
+      "2017",
+      "2018",
+    ])
+    expectSingleMergedOrg(/\btardis\b/i, "TARDIS RT Collaboration", [
+      "2016",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024",
+      "2025",
+      "2026",
+    ])
+    expectSingleMergedOrg(
+      /biomedical informatics.*emory/i,
+      "Department of Biomedical Informatics, Emory University",
+      ["2016", "2019", "2021", "2022", "2023", "2024", "2025"]
+    )
+    expectSingleMergedOrg(/^openms/i, "OpenMS", ["2025", "2026"])
+  })
+
+  it("preserves every raw organization-year record without same-year merge collisions", () => {
+    const dataDir = path.resolve(__dirname, "..", "api", "data")
+    const years = discoverYears(dataDir)
+    let rawCount = 0
+    for (const year of years) {
+      const data = JSON.parse(
+        fs.readFileSync(path.join(dataDir, `${year}.json`), "utf8")
+      )
+      rawCount += data.organizations.length
+    }
+
+    const orgs = compileData()
+    const compiledYearCount = orgs.reduce(
+      (sum, org) => sum + Object.keys(org.years).length,
+      0
+    )
+    expect(compiledYearCount).toBe(rawCount)
+  })
 })
