@@ -131,6 +131,7 @@
 }
 
 .filter-option-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -155,6 +156,10 @@
 
 .filter-checkbox-native {
   position: absolute;
+  top: 50%;
+  left: 8px;
+  transform: translateY(-50%);
+  margin: 0;
   opacity: 0;
   width: 1px;
   height: 1px;
