@@ -444,6 +444,7 @@ describe("OrgExplorer interactive flows", () => {
 
     fireEvent.click(javaCheckbox)
 
+    expect(javaCheckbox).toBeChecked()
     expect(within(sidebar).getByText("GSoC Organizations")).toBeInTheDocument()
     expect(
       within(sidebar).getByRole("button", { name: /topics/i })
@@ -458,10 +459,29 @@ describe("OrgExplorer interactive flows", () => {
       path.join(process.cwd(), "src/components/filters/filter.css"),
       "utf8"
     )
+    const filterModalCss = fs.readFileSync(
+      path.join(process.cwd(), "src/components/filters/filter-modal.css"),
+      "utf8"
+    )
 
-    expect(sidebarCss).toMatch(/\.sidebar-sidebar\s*\{[^}]*overflow:\s*clip;/s)
+    const sidebarBlock = sidebarCss.match(
+      /\.sidebar-sidebar\s*\{([^}]*)\}/
+    )?.[1]
+    const sidebarOverflows = [
+      ...(sidebarBlock?.matchAll(/\boverflow:\s*([^;\s]+)\s*;/g) ?? []),
+    ]
+    expect(sidebarOverflows.at(-1)?.[1]).toBe("clip")
+
+    const modalBlock = filterModalCss.match(
+      /\.filter-modal-dialog\s*\{([^}]*)\}/
+    )?.[1]
+    const modalOverflows = [
+      ...(modalBlock?.matchAll(/\boverflow:\s*([^;\s]+)\s*;/g) ?? []),
+    ]
+    expect(modalOverflows.at(-1)?.[1]).toBe("clip")
+
     expect(filterCss).toMatch(
-      /\.filter-option-row\s*\{[^}]*position:\s*relative;/s
+      /\.filter-option-row\s*\{[^}]*position:\s*relative;/
     )
   })
 })
