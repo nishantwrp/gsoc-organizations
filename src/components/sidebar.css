@@ -10,6 +10,7 @@
     background-color var(--transition-base),
     border-color var(--transition-base);
   overflow: hidden;
+  overflow: clip;
   background-color: var(--bg-sidebar);
   border-right: 1px solid var(--border-subtle);
 }

@@ -1,4 +1,6 @@
 import React from "react"
+import fs from "fs"
+import path from "path"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   act,
@@ -430,5 +432,56 @@ describe("OrgExplorer interactive flows", () => {
     const dimmer = document.querySelector(".mobile-dimmer") as HTMLElement
     fireEvent.click(dimmer)
     expect(sidebar).not.toHaveClass("sidebar-sidebar--open")
+  })
+
+  it("prevents fixed sidebar container from becoming a scroll container when selecting a technology", () => {
+    renderExplorer("/")
+
+    const sidebar = screen.getByLabelText("Filters and navigation")
+    const javaCheckbox = within(sidebar).getByRole("checkbox", {
+      name: /java/i,
+    })
+
+    fireEvent.click(javaCheckbox)
+
+    expect(javaCheckbox).toBeChecked()
+    expect(within(sidebar).getByText("GSoC Organizations")).toBeInTheDocument()
+    expect(
+      within(sidebar).getByRole("button", { name: /topics/i })
+    ).toBeInTheDocument()
+    expect(within(sidebar).getByText(/nishantwrp/i)).toBeInTheDocument()
+
+    const sidebarCss = fs.readFileSync(
+      path.join(process.cwd(), "src/components/sidebar.css"),
+      "utf8"
+    )
+    const filterCss = fs.readFileSync(
+      path.join(process.cwd(), "src/components/filters/filter.css"),
+      "utf8"
+    )
+    const filterModalCss = fs.readFileSync(
+      path.join(process.cwd(), "src/components/filters/filter-modal.css"),
+      "utf8"
+    )
+
+    const sidebarBlock = sidebarCss.match(
+      /\.sidebar-sidebar\s*\{([^}]*)\}/
+    )?.[1]
+    const sidebarOverflows = [
+      ...(sidebarBlock?.matchAll(/\boverflow:\s*([^;\s]+)\s*;/g) ?? []),
+    ]
+    expect(sidebarOverflows.at(-1)?.[1]).toBe("clip")
+
+    const modalBlock = filterModalCss.match(
+      /\.filter-modal-dialog\s*\{([^}]*)\}/
+    )?.[1]
+    const modalOverflows = [
+      ...(modalBlock?.matchAll(/\boverflow:\s*([^;\s]+)\s*;/g) ?? []),
+    ]
+    expect(modalOverflows.at(-1)?.[1]).toBe("clip")
+
+    expect(filterCss).toMatch(
+      /\.filter-option-row\s*\{[^}]*position:\s*relative;/
+    )
   })
 })
