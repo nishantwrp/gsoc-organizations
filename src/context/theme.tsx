@@ -4,6 +4,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useLayoutEffect,
   useMemo,
   useSyncExternalStore,
 } from "react"
@@ -111,6 +112,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     () => ({ theme, setTheme, toggleTheme }),
     [theme, setTheme, toggleTheme]
   )
+
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute("data-theme", readClientTheme())
+  }, [])
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
