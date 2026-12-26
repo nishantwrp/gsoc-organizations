@@ -72,10 +72,27 @@ function subscribeToTheme(listener: () => void): () => void {
     listener()
   }
 
+  // "storage" only fires in the other open tabs, so this never echoes back
+  const handleStorageChange = (event: StorageEvent) => {
+    // A null key means the whole storage was cleared
+    if (event.key !== STORAGE_KEY && event.key !== null) return
+    const { newValue } = event
+    const next: ThemeMode =
+      newValue === "dark" || newValue === "light"
+        ? newValue
+        : mediaQuery?.matches
+          ? "dark"
+          : "light"
+    document.documentElement.setAttribute("data-theme", next)
+    listener()
+  }
+
   mediaQuery?.addEventListener?.("change", handleSystemChange)
+  window.addEventListener("storage", handleStorageChange)
   return () => {
     themeListeners.delete(listener)
     mediaQuery?.removeEventListener?.("change", handleSystemChange)
+    window.removeEventListener("storage", handleStorageChange)
   }
 }
 
