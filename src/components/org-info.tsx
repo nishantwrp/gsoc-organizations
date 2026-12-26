@@ -13,6 +13,7 @@ import {
 import { faXTwitter } from "@fortawesome/free-brands-svg-icons"
 import type { Organization, ProgramConfig } from "@/types/organization"
 import { isParticipatingUnannounced } from "@/lib/program-config"
+import { getCategoryPath, getTechnologyPath, getTopicPath } from "@/lib/slug"
 import { buildFilterUrl } from "@/lib/url-state"
 import OrgLogo from "./org-logo"
 
@@ -21,9 +22,16 @@ import "./org-info.css"
 interface OrgInfoProps {
   data: Organization
   config: ProgramConfig
+  qualifiedTechnologies?: Set<string>
+  qualifiedTopics?: Set<string>
 }
 
-export function OrgInfo({ data, config }: OrgInfoProps) {
+export function OrgInfo({
+  data,
+  config,
+  qualifiedTechnologies,
+  qualifiedTopics,
+}: OrgInfoProps) {
   const currentYearKey = String(config.currentYear)
   const yearKeys = Object.keys(data.years).sort().reverse()
   const showParticipatingBanner = isParticipatingUnannounced(data.years, config)
@@ -192,7 +200,7 @@ export function OrgInfo({ data, config }: OrgInfoProps) {
             <h2 className="org-info-meta-label">Category</h2>
             <div className="org-info-pill-list">
               <Link
-                href={buildFilterUrl("categories", data.category)}
+                href={getCategoryPath(data.category)}
                 className="org-info-pill org-info-pill--category"
                 title={`Browse organizations in ${data.category}`}
               >
@@ -233,16 +241,21 @@ export function OrgInfo({ data, config }: OrgInfoProps) {
             <div className="org-info-meta-group">
               <h2 className="org-info-meta-label">Technologies</h2>
               <div className="org-info-pill-list">
-                {data.technologies.map(tech => (
-                  <Link
-                    key={tech}
-                    href={buildFilterUrl("technologies", tech)}
-                    className="org-info-pill org-info-pill--tech"
-                    title={`Find organizations using ${tech}`}
-                  >
-                    {tech}
-                  </Link>
-                ))}
+                {data.technologies.map(tech => {
+                  const href = qualifiedTechnologies?.has(tech)
+                    ? getTechnologyPath(tech)
+                    : buildFilterUrl("technologies", tech)
+                  return (
+                    <Link
+                      key={tech}
+                      href={href}
+                      className="org-info-pill org-info-pill--tech"
+                      title={`Find organizations using ${tech}`}
+                    >
+                      {tech}
+                    </Link>
+                  )
+                })}
               </div>
             </div>
           )}
@@ -251,16 +264,21 @@ export function OrgInfo({ data, config }: OrgInfoProps) {
             <div className="org-info-meta-group">
               <h2 className="org-info-meta-label">Topics</h2>
               <div className="org-info-pill-list">
-                {data.topics.map(topic => (
-                  <Link
-                    key={topic}
-                    href={buildFilterUrl("topics", topic)}
-                    className="org-info-pill org-info-pill--topic"
-                    title={`Find organizations with topic ${topic}`}
-                  >
-                    {topic}
-                  </Link>
-                ))}
+                {data.topics.map(topic => {
+                  const href = qualifiedTopics?.has(topic)
+                    ? getTopicPath(topic)
+                    : buildFilterUrl("topics", topic)
+                  return (
+                    <Link
+                      key={topic}
+                      href={href}
+                      className="org-info-pill org-info-pill--topic"
+                      title={`Find organizations with topic ${topic}`}
+                    >
+                      {topic}
+                    </Link>
+                  )
+                })}
               </div>
             </div>
           )}
