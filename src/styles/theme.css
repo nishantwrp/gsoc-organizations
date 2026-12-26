@@ -217,7 +217,7 @@ svg.svg-inline--fa {
 }
 
 [data-theme-reveal]::view-transition-new(root) {
-  animation: theme-reveal 450ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: theme-reveal 750ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 @keyframes theme-reveal {
