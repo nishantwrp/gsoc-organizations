@@ -15,11 +15,17 @@ function ThemeToggleComponent({ compact = false }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme()
   const isDark = theme === "dark"
 
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const { left, top, width, height } =
+      event.currentTarget.getBoundingClientRect()
+    toggleTheme({ x: left + width / 2, y: top + height / 2 })
+  }
+
   return (
     <button
       type="button"
       className={`theme-toggle-btn ${compact ? "theme-toggle-btn--compact" : ""}`}
-      onClick={toggleTheme}
+      onClick={handleClick}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
