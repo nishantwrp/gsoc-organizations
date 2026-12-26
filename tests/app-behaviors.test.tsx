@@ -248,6 +248,46 @@ describe("ThemeProvider & ThemeToggle", () => {
     expect(window.localStorage.getItem("gsoc-orgs-theme")).toBe("light")
   })
 
+  it("reveals the new theme from the toggle and cleans up afterwards", async () => {
+    const media = createMatchMediaMock(false)
+    vi.stubGlobal("matchMedia", media.matchMedia)
+    const root = document.documentElement
+    let finish = () => {}
+    const startViewTransition = vi.fn((update: () => void) => {
+      update()
+      return {
+        ready: Promise.reject(new Error("skipped")),
+        finished: new Promise<void>(resolve => {
+          finish = resolve
+        }),
+      }
+    })
+    Object.defineProperty(document, "startViewTransition", {
+      value: startViewTransition,
+      configurable: true,
+    })
+
+    try {
+      render(
+        <ThemeProvider>
+          <ThemeToggle />
+        </ThemeProvider>
+      )
+      fireEvent.click(
+        screen.getByRole("button", { name: "Switch to dark mode" })
+      )
+
+      expect(startViewTransition).toHaveBeenCalledTimes(1)
+      expect(root.getAttribute("data-theme")).toBe("dark")
+      expect(root.hasAttribute("data-theme-reveal")).toBe(true)
+
+      await act(async () => finish())
+      expect(root.hasAttribute("data-theme-reveal")).toBe(false)
+    } finally {
+      Reflect.deleteProperty(document, "startViewTransition")
+    }
+  })
+
   it("follows system prefers-color-scheme until the user explicitly chooses a theme", () => {
     const media = createMatchMediaMock(false)
     vi.stubGlobal("matchMedia", media.matchMedia)

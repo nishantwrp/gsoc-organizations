@@ -7,15 +7,22 @@ import React, {
   useMemo,
   useSyncExternalStore,
 } from "react"
+import { flushSync } from "react-dom"
 
 export type ThemeMode = "light" | "dark"
 
 const STORAGE_KEY = "gsoc-orgs-theme"
 
+/** Viewport coordinates the new theme is revealed from. */
+export interface ThemeRevealOrigin {
+  x: number
+  y: number
+}
+
 interface ThemeContextValue {
   theme: ThemeMode
   setTheme: (next: ThemeMode) => void
-  toggleTheme: () => void
+  toggleTheme: (origin?: ThemeRevealOrigin) => void
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
@@ -25,6 +32,7 @@ const ThemeContext = createContext<ThemeContextValue>({
 })
 
 const themeListeners = new Set<() => void>()
+let revealCount = 0
 
 function readClientTheme(): ThemeMode {
   if (typeof document === "undefined") {
@@ -91,6 +99,45 @@ function applyTheme(next: ThemeMode): void {
   themeListeners.forEach(listener => listener())
 }
 
+/**
+ * Applies the theme behind a circular reveal that grows from `origin`. Switches
+ * instantly when View Transitions are unsupported or reduced motion is preferred.
+ */
+function applyThemeWithReveal(
+  next: ThemeMode,
+  origin?: ThemeRevealOrigin
+): void {
+  const reduceMotion = window.matchMedia?.(
+    "(prefers-reduced-motion: reduce)"
+  ).matches
+  if (!origin || reduceMotion || !document.startViewTransition) {
+    applyTheme(next)
+    return
+  }
+
+  const root = document.documentElement
+  const revealId = String(++revealCount)
+  root.style.setProperty("--theme-reveal-x", `${origin.x}px`)
+  root.style.setProperty("--theme-reveal-y", `${origin.y}px`)
+  root.setAttribute("data-theme-reveal", revealId)
+
+  const transition = document.startViewTransition(() => {
+    // Commit React updates now so they are part of the captured snapshot
+    flushSync(() => applyTheme(next))
+  })
+  // Rejects when the reveal is skipped (e.g. hidden tab); the theme still applies
+  transition.ready.catch(() => {})
+  transition.finished
+    .catch(() => {})
+    .then(() => {
+      // A newer toggle may have taken over while this one was finishing
+      if (root.getAttribute("data-theme-reveal") !== revealId) return
+      root.removeAttribute("data-theme-reveal")
+      root.style.removeProperty("--theme-reveal-x")
+      root.style.removeProperty("--theme-reveal-y")
+    })
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore(
     subscribeToTheme,
@@ -102,9 +149,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     applyTheme(nextTheme)
   }, [])
 
-  const toggleTheme = useCallback(() => {
+  const toggleTheme = useCallback((origin?: ThemeRevealOrigin) => {
     const current = readClientTheme()
-    applyTheme(current === "dark" ? "light" : "dark")
+    applyThemeWithReveal(current === "dark" ? "light" : "dark", origin)
   }, [])
 
   const value = useMemo(

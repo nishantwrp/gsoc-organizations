@@ -9,7 +9,11 @@
   isolation: isolate;
 }
 
-/* Soft muted inset stage in dark mode: cuts glare while keeping 100% authentic brand colors */
+/*
+ * Soft muted inset stage in dark mode: cuts glare while keeping 100% authentic brand colors.
+ * The top margin is taken out of the stage's own height and padding, so cards are
+ * exactly as tall as in light mode and the page doesn't shift when the theme changes.
+ */
 [data-theme="dark"] .org-logo-stage {
   margin: 10px 10px 0;
   border-radius: 10px;
@@ -19,6 +23,13 @@
 [data-theme="dark"] .org-info-logo-container.org-logo-stage {
   margin: 14px 14px 0;
   border-radius: 12px;
+  height: 126px;
+  padding: 13px 14px;
+}
+
+[data-theme="dark"] .org-card-logo-container.org-logo-stage {
+  height: 100px;
+  padding: 13px 14px;
 }
 
 [data-theme="dark"] .org-logo-stage--adaptive {
