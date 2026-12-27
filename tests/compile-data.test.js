@@ -20,6 +20,50 @@ const {
   categoryFilters,
   nameFilters,
 } = require("../api/filters")
+const { validateYearData } = require("../scripts/data-validation")
+
+describe("yearly dataset validation", () => {
+  const validData = {
+    organizations: [
+      {
+        name: "Example Org",
+        num_projects: 1,
+        projects: [
+          {
+            title: "Example project",
+            project_url: "https://example.org/project",
+          },
+        ],
+      },
+    ],
+  }
+
+  it("accepts matching project counts and required project identity fields", () => {
+    expect(validateYearData(validData, 2027)).toEqual([])
+  })
+
+  it("reports project count mismatches and invalid counts", () => {
+    const data = structuredClone(validData)
+    data.organizations[0].num_projects = 2
+    expect(validateYearData(data, 2027)).toContain(
+      "2027.json: Example Org num_projects (2) does not match projects length (1)"
+    )
+
+    data.organizations[0].num_projects = -1
+    expect(validateYearData(data, 2027)).toContain(
+      "2027.json: Example Org num_projects must be a non-negative integer"
+    )
+  })
+
+  it("reports projects without a title or project URL", () => {
+    const data = structuredClone(validData)
+    data.organizations[0].projects[0] = { title: "  ", project_url: "" }
+    expect(validateYearData(data, 2027)).toEqual([
+      "2027.json: Example Org project at index 0 is missing title",
+      "2027.json: Example Org project at index 0 is missing project_url",
+    ])
+  })
+})
 
 describe("config/program.json & programStage", () => {
   it("loads valid centralized program configuration with programStage", () => {

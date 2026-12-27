@@ -1,4 +1,4 @@
-openapi: '3.0.2'
+openapi: "3.0.2"
 info:
   title: GSoC Organizations API
   description: |
@@ -7,9 +7,12 @@ info:
   contact:
     name: GSoC Organizations
     email: contact@gsocorganizations.dev
-  version: '1.0'
+  version: "1.0"
+  license:
+    name: MIT
+    url: https://opensource.org/license/mit
 servers:
-  - url: https://api.gsocorganizations.dev/
+  - url: https://api.gsocorganizations.dev
 
 components:
   schemas:
@@ -185,12 +188,13 @@ components:
 paths:
   /organizations.json:
     get:
+      security: []
       operationId: orgsAll
       summary: All Organizations
       description: |
-        Get the data of all the organizations that participated in Google Summer of Code from 2016 to 2026.
+        Get the combined data for organizations participating in the yearly datasets currently published by this API.
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
@@ -198,245 +202,42 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Organizations"
-  /2026.json:
+        "404":
+          description: Resource not found.
+  /{year}.json:
     get:
-      operationId: orgs2026
-      summary: 2026 Organizations
-      description: |
-        Get the data of all the organizations that participated in Google Summer of Code 2026.
+      security: []
+      operationId: orgsByYear
+      summary: Organizations for a year
+      description: Get organization and project data for the requested GSoC year. The API publishes one JSON file for each available year.
+      parameters:
+        - name: year
+          in: path
+          required: true
+          description: GSoC program year for which data is available.
+          schema:
+            type: integer
+            minimum: 2016
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
               schema:
                 type: object
+                required:
+                  - year
+                  - archive_url
+                  - organizations
                 properties:
                   year:
-                    type: number
+                    type: integer
                   archive_url:
                     type: string
+                    format: uri
                   organizations:
                     type: array
                     items:
                       $ref: "#/components/schemas/OrganizationSingleYear"
-  /2025.json:
-    get:
-      operationId: orgs2025
-      summary: 2025 Organizations
-      description: |
-        Get the data of all the organizations that participated in Google Summer of Code 2025.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  year:
-                    type: number
-                  archive_url:
-                    type: string
-                  organizations:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/OrganizationSingleYear"
-  /2024.json:
-    get:
-      operationId: orgs2024
-      summary: 2024 Organizations
-      description: |
-        Get the data of all the organizations that participated in Google Summer of Code 2024.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  year:
-                    type: number
-                  archive_url:
-                    type: string
-                  organizations:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/OrganizationSingleYear"
-  /2023.json:
-    get:
-      operationId: orgs2023
-      summary: 2023 Organizations
-      description: |
-        Get the data of all the organizations that participated in Google Summer of Code 2023.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  year:
-                    type: number
-                  archive_url:
-                    type: string
-                  organizations:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/OrganizationSingleYear"
-  /2022.json:
-    get:
-      operationId: orgs2022
-      summary: 2022 Organizations
-      description: |
-        Get the data of all the organizations that participated in Google Summer of Code 2022.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  year:
-                    type: number
-                  archive_url:
-                    type: string
-                  organizations:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/OrganizationSingleYear"
-  /2021.json:
-    get:
-      operationId: orgs2021
-      summary: 2021 Organizations
-      description: |
-        Get the data of all the organizations that participated in Google Summer of Code 2021.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  year:
-                    type: number
-                  archive_url:
-                    type: string
-                  organizations:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/OrganizationSingleYear"
-  /2020.json:
-    get:
-      operationId: orgs2020
-      summary: 2020 Organizations
-      description: |
-        Get the data of all the organizations that participated in Google Summer of Code 2020.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  year:
-                    type: number
-                  archive_url:
-                    type: string
-                  organizations:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/OrganizationSingleYear"
-  /2019.json:
-    get:
-      operationId: orgs2019
-      summary: 2019 Organizations
-      description: |
-        Get the data of all the organizations that participated in Google Summer of Code 2019.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  year:
-                    type: number
-                  archive_url:
-                    type: string
-                  organizations:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/OrganizationSingleYear"
-  /2018.json:
-    get:
-      operationId: orgs2018
-      summary: 2018 Organizations
-      description: |
-        Get the data of all the organizations that participated in Google Summer of Code 2018.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  year:
-                    type: number
-                  archive_url:
-                    type: string
-                  organizations:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/OrganizationSingleYear"
-  /2017.json:
-    get:
-      operationId: orgs2017
-      summary: 2017 Organizations
-      description: |
-        Get the data of all the organizations that participated in Google Summer of Code 2017.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  year:
-                    type: number
-                  archive_url:
-                    type: string
-                  organizations:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/OrganizationSingleYear"
-  /2016.json:
-    get:
-      operationId: orgs2016
-      summary: 2016 Organizations
-      description: |
-        Get the data of all the organizations that participated in Google Summer of Code 2016.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  year:
-                    type: number
-                  archive_url:
-                    type: string
-                  organizations:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/OrganizationSingleYear"
+        "404":
+          description: Data is unavailable for the requested year.
