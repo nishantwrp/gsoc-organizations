@@ -13,6 +13,7 @@ const {
   technologyFilters,
   topicFilters,
 } = require("../api/filters")
+const { validateYearData } = require("./data-validation")
 
 const errors = []
 
@@ -137,6 +138,9 @@ for (const year of years) {
       Array.isArray(org.projects),
       `${year}.json: ${org.name} missing projects array`
     )
+  }
+  for (const validationError of validateYearData(data, year)) {
+    assert(false, validationError)
   }
 }
 
