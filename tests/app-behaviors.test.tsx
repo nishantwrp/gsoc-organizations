@@ -284,6 +284,34 @@ describe("ThemeProvider & ThemeToggle", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("light")
   })
 
+  it("syncs the theme when it is changed or cleared in another tab", () => {
+    const media = createMatchMediaMock(false)
+    vi.stubGlobal("matchMedia", media.matchMedia)
+
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>
+    )
+    const dispatchStorage = (key: string | null, newValue: string | null) =>
+      act(() => {
+        window.dispatchEvent(new StorageEvent("storage", { key, newValue }))
+      })
+
+    dispatchStorage("unrelated-key", "dark")
+    expect(document.documentElement.getAttribute("data-theme")).not.toBe("dark")
+
+    dispatchStorage("gsoc-orgs-theme", "dark")
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark")
+    expect(
+      screen.getByRole("button", { name: "Switch to light mode" })
+    ).toBeInTheDocument()
+
+    // Cleared storage falls back to the system preference
+    dispatchStorage(null, null)
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light")
+  })
+
   it("handles localStorage errors gracefully without crashing", () => {
     const media = createMatchMediaMock(false)
     vi.stubGlobal("matchMedia", media.matchMedia)
