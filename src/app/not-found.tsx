@@ -16,6 +16,10 @@ export const metadata: Metadata = {
   title: {
     absolute: `404 - Not found | ${programConfig.site.title}`,
   },
+  robots: {
+    index: false,
+    follow: true,
+  },
 }
 
 export default function NotFoundPage() {

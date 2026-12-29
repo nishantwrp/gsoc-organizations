@@ -35,6 +35,14 @@ export function isParticipatingUnannounced(
   )
 }
 
+export function getLatestPublishedYear(
+  config: Pick<ProgramConfig, "currentYear" | "programStage"> = programConfig
+): number {
+  return config.programStage === "programAnnounced"
+    ? config.currentYear - 1
+    : config.currentYear
+}
+
 export function getFirstTimeShortcutYear(
   availableYears: readonly (number | string)[],
   config: Pick<ProgramConfig, "currentYear" | "programStage"> = programConfig

@@ -95,7 +95,7 @@ function SearchComponent() {
         className="search-input"
         value={searchText}
         onChange={handleChange}
-        placeholder="Search organizations..."
+        placeholder="Search orgs, tech, or topics..."
         aria-label="Search organizations"
       />
       {searchText ? (
