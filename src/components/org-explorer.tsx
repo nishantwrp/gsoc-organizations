@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import {
   faArrowDownWideShort,
@@ -20,6 +21,13 @@ import {
   createOrgFuseIndex,
   filterAndSortOrganizations,
 } from "@/lib/filter-orgs"
+import {
+  MIN_COLLECTION_ORGS,
+  formatDisplayLabel,
+  getCategoryPath,
+  getTechnologyPath,
+  getYearPath,
+} from "@/lib/slug"
 import { FILTER_KEYS } from "@/lib/url-state"
 import { AppShell } from "./app-shell"
 import Notification from "./notification"
@@ -306,6 +314,107 @@ function OrgExplorerContent({
         adSlot={config.analytics.homeAdSlot}
         className="index-ad-slot"
       />
+
+      <footer
+        className="index-seo-directory"
+        aria-label="Browse GSoC organizations by year, technology, category, and topic"
+      >
+        <div className="index-seo-directory-header">
+          <p className="index-seo-directory-title">
+            Browse GSoC Organizations Directory
+          </p>
+          <p className="index-seo-directory-subtitle">
+            Explore curated collections by participation year, tech stack,
+            category, topic, and historical analytics.
+          </p>
+        </div>
+
+        <div className="index-seo-directory-grid">
+          <div className="index-seo-directory-col">
+            <h3 className="index-seo-directory-col-title">
+              <Link href="/years/">By Year</Link>
+            </h3>
+            <div className="index-seo-directory-links">
+              {filterCatalog.years.slice(0, 8).map(item => (
+                <Link
+                  key={item.name}
+                  href={getYearPath(item.name)}
+                  className="index-seo-directory-pill"
+                >
+                  GSoC {item.name}
+                </Link>
+              ))}
+              <Link
+                href="/first-time-organizations/"
+                className="index-seo-directory-pill index-seo-directory-pill--accent"
+              >
+                First-Time Orgs
+              </Link>
+              <Link
+                href="/stats/"
+                className="index-seo-directory-pill index-seo-directory-pill--accent"
+              >
+                Program Stats
+              </Link>
+            </div>
+          </div>
+
+          <div className="index-seo-directory-col">
+            <h3 className="index-seo-directory-col-title">
+              <Link href="/technologies/">Popular Technologies</Link>
+            </h3>
+            <div className="index-seo-directory-links">
+              {filterCatalog.technologies
+                .filter(item => item.frequency >= MIN_COLLECTION_ORGS)
+                .slice(0, 12)
+                .map(item => (
+                  <Link
+                    key={item.name}
+                    href={getTechnologyPath(item.name)}
+                    className="index-seo-directory-pill"
+                  >
+                    {formatDisplayLabel(item.name)}
+                  </Link>
+                ))}
+              <Link
+                href="/technologies/"
+                className="index-seo-directory-pill index-seo-directory-pill--more"
+              >
+                All technologies →
+              </Link>
+            </div>
+          </div>
+
+          <div className="index-seo-directory-col">
+            <h3 className="index-seo-directory-col-title">
+              <Link href="/categories/">Categories &amp; Topics</Link>
+            </h3>
+            <div className="index-seo-directory-links">
+              {filterCatalog.categories.slice(0, 8).map(item => (
+                <Link
+                  key={item.name}
+                  href={getCategoryPath(item.name)}
+                  className="index-seo-directory-pill"
+                >
+                  {item.name}
+                </Link>
+              ))}
+              <Link
+                href="/categories/"
+                className="index-seo-directory-pill index-seo-directory-pill--more"
+              >
+                All categories →
+              </Link>
+              <Link
+                href="/topics/"
+                className="index-seo-directory-pill index-seo-directory-pill--more"
+              >
+                All topics →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </footer>
     </AppShell>
   )
 }

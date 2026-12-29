@@ -1,3 +1,34 @@
+.org-page-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.org-page-breadcrumb-link {
+  color: var(--text-secondary);
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+
+.org-page-breadcrumb-link:hover {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.org-page-breadcrumb-sep {
+  opacity: 0.55;
+}
+
+.org-page-breadcrumb-current {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .org-page-header {
   margin-bottom: 22px;
   padding-bottom: 18px;
@@ -37,6 +68,14 @@
   color: var(--accent-primary);
   font-size: 12.5px;
   font-weight: 600;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.org-page-category-pill:hover {
+  background-color: var(--accent-primary);
+  color: #ffffff;
 }
 
 .org-page-stat-pill {

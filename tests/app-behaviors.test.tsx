@@ -407,12 +407,12 @@ describe("OrgCard navigation and presentation", () => {
 })
 
 describe("OrgInfo detail card", () => {
-  it("links category, technologies, and topics back to filtered directory URLs and sorts years descending", () => {
+  it("links category to its SEO page, technologies and topics to filtered URLs by default, and sorts years descending", () => {
     render(<OrgInfo data={SAMPLE_ORG} config={BASE_CONFIG} />)
 
     expect(
       screen.getByRole("link", { name: "Media" }).getAttribute("href")
-    ).toBe(buildFilterUrl("categories", "Media"))
+    ).toMatch(/^\/category\/media\/?$/)
     expect(
       screen.getByRole("link", { name: "python" }).getAttribute("href")
     ).toBe(buildFilterUrl("technologies", "python"))
